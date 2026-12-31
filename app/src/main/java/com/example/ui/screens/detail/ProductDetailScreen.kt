@@ -3,6 +3,7 @@ package com.example.ui.screens.detail
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.AssignmentReturn
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.rounded.Add
@@ -39,6 +41,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.ShoppingCart
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.Button
@@ -58,13 +61,19 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.domain.PricingCalculator
 import com.example.model.Product
 import com.example.model.ProductReview
 import com.example.ui.components.EmptyStateView
@@ -77,6 +86,7 @@ import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldSuccess
 import com.example.viewmodel.ProductDetailUiState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -123,11 +133,21 @@ fun ProductDetailScreen(
       label = "detail_add_btn",
     )
 
+  val savings = (product.originalPrice - product.currentPrice).coerceAtLeast(0)
+
   Scaffold(
     modifier = modifier.fillMaxSize(),
     topBar = {
       TopAppBar(
-        title = { Text(product.brand, style = MaterialTheme.typography.titleMedium) },
+        title = {
+          Text(
+            product.brand,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+          )
+        },
         navigationIcon = {
           IconButton(onClick = onBack, modifier = Modifier.testTag("detail_back_btn")) {
             Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back")
@@ -158,52 +178,65 @@ fun ProductDetailScreen(
     bottomBar = {
       Surface(
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 10.dp,
-        tonalElevation = 3.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
       ) {
-        Row(
+        Column(
           modifier =
             Modifier.fillMaxWidth()
               .windowInsetsPadding(WindowInsets.navigationBars)
-              .padding(horizontal = 16.dp, vertical = 12.dp),
-          horizontalArrangement = Arrangement.spacedBy(12.dp),
+              .padding(horizontal = 16.dp, vertical = 10.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          OutlinedButton(
-            onClick = onAddToCart,
-            enabled = product.inStock,
-            shape = RoundedCornerShape(14.dp),
-            border = BorderStroke(1.5.dp, addBtnColor),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = addBtnColor),
-            modifier = Modifier.weight(1f).height(52.dp).testTag("detail_add_to_cart"),
-          ) {
-            Icon(
-              imageVector =
-                if (uiState.addedToCartFeedback) Icons.Rounded.Check
-                else Icons.Rounded.AddShoppingCart,
-              contentDescription = null,
-              modifier = Modifier.size(18.dp),
-            )
-            Spacer(modifier = Modifier.width(6.dp))
+          if (savings > 0 && product.inStock) {
             Text(
               text =
-                when {
-                  !product.inStock -> "Out of Stock"
-                  uiState.addedToCartFeedback -> "Added!"
-                  else -> "Add to Cart"
-                },
+                "You save ${PricingCalculator.formatCurrency(savings * uiState.quantity)} on this order",
+              style = MaterialTheme.typography.labelSmall,
               fontWeight = FontWeight.SemiBold,
+              color = EmeraldSuccess,
             )
           }
-
-          Button(
-            onClick = onBuyNow,
-            enabled = product.inStock,
-            shape = RoundedCornerShape(14.dp),
-            modifier = Modifier.weight(1f).height(52.dp).testTag("detail_buy_now"),
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text("Buy Now", fontWeight = FontWeight.SemiBold)
+            OutlinedButton(
+              onClick = onAddToCart,
+              enabled = product.inStock,
+              shape = RoundedCornerShape(14.dp),
+              border = BorderStroke(1.5.dp, addBtnColor),
+              colors = ButtonDefaults.outlinedButtonColors(contentColor = addBtnColor),
+              modifier = Modifier.weight(1f).height(52.dp).testTag("detail_add_to_cart"),
+            ) {
+              Icon(
+                imageVector =
+                  if (uiState.addedToCartFeedback) Icons.Rounded.Check
+                  else Icons.Rounded.AddShoppingCart,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+              )
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text =
+                  when {
+                    !product.inStock -> "Out of Stock"
+                    uiState.addedToCartFeedback -> "Added!"
+                    else -> "Add to Cart"
+                  },
+                fontWeight = FontWeight.Bold,
+              )
+            }
+
+            Button(
+              onClick = onBuyNow,
+              enabled = product.inStock,
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier.weight(1f).height(52.dp).testTag("detail_buy_now"),
+            ) {
+              Icon(Icons.Rounded.Bolt, contentDescription = null, modifier = Modifier.size(18.dp))
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("Buy Now", fontWeight = FontWeight.Bold)
+            }
           }
         }
       }
@@ -216,29 +249,38 @@ fun ProductDetailScreen(
           .padding(innerPadding),
       contentPadding = PaddingValues(bottom = 24.dp),
     ) {
-      // Image Gallery
+      // Immersive Image Gallery with Counter & Thumbnail Strip
       item {
         val images = product.galleryUrls.ifEmpty { listOf(product.imageUrl) }
         val pagerState = rememberPagerState(pageCount = { images.size })
+        val scope = rememberCoroutineScope()
+
         Surface(color = MaterialTheme.colorScheme.surface) {
-          Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)) {
-            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.15f)) {
+          Column(modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
+            Box(
+              modifier =
+                Modifier.fillMaxWidth()
+                  .padding(horizontal = 16.dp, vertical = 8.dp)
+                  .clip(RoundedCornerShape(22.dp))
+                  .aspectRatio(1.1f)
+            ) {
               HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
                 ProductImage(
                   imageUrl = images[page],
                   contentDescription = product.name,
                   category = product.category,
                   brand = product.brand,
-                  shape = RoundedCornerShape(0.dp),
+                  productId = if (page == 0) product.id else "",
+                  shape = RoundedCornerShape(22.dp),
                   contentScale = ContentScale.Crop,
                   modifier = Modifier.fillMaxSize(),
                 )
               }
               if (product.discountPercent > 0) {
                 Surface(
-                  shape = RoundedCornerShape(8.dp),
+                  shape = RoundedCornerShape(10.dp),
                   color = DiscountCoral,
-                  modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
+                  modifier = Modifier.align(Alignment.TopStart).padding(14.dp),
                 ) {
                   Text(
                     text = "${product.discountPercent}% OFF",
@@ -249,24 +291,56 @@ fun ProductDetailScreen(
                   )
                 }
               }
-            }
-            if (images.size > 1) {
-              Spacer(modifier = Modifier.height(10.dp))
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-              ) {
-                repeat(images.size) { idx ->
-                  Box(
-                    modifier =
-                      Modifier.padding(horizontal = 3.dp)
-                        .size(if (pagerState.currentPage == idx) 8.dp else 6.dp)
-                        .clip(CircleShape)
-                        .background(
-                          if (pagerState.currentPage == idx) MaterialTheme.colorScheme.primary
-                          else MaterialTheme.colorScheme.outline
-                        )
+              if (images.size > 1) {
+                Surface(
+                  shape = RoundedCornerShape(50),
+                  color = Color(0xB30B1B3B),
+                  modifier = Modifier.align(Alignment.BottomEnd).padding(14.dp),
+                ) {
+                  Text(
+                    text = "${pagerState.currentPage + 1} / ${images.size}",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                   )
+                }
+              }
+            }
+
+            if (images.size > 1) {
+              Spacer(modifier = Modifier.height(6.dp))
+              Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                images.forEachIndexed { idx, imgKey ->
+                  val selected = pagerState.currentPage == idx
+                  Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    border =
+                      BorderStroke(
+                        width = if (selected) 2.dp else 1.dp,
+                        color =
+                          if (selected) MaterialTheme.colorScheme.primary
+                          else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+                      ),
+                    modifier =
+                      Modifier.size(58.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable {
+                          scope.launch { pagerState.animateScrollToPage(idx) }
+                        },
+                  ) {
+                    ProductImage(
+                      imageUrl = imgKey,
+                      contentDescription = "Thumbnail ${idx + 1}",
+                      category = product.category,
+                      brand = product.brand,
+                      shape = RoundedCornerShape(12.dp),
+                      modifier = Modifier.fillMaxSize(),
+                    )
+                  }
                 }
               }
             }
@@ -289,6 +363,8 @@ fun ProductDetailScreen(
               Text(
                 text = product.brand.uppercase(),
                 style = MaterialTheme.typography.labelLarge,
+                letterSpacing = 0.8.sp,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
               )
               Surface(
@@ -299,10 +375,10 @@ fun ProductDetailScreen(
               ) {
                 Text(
                   text =
-                    if (product.inStock) "In Stock (${product.stockCount} left)"
+                    if (product.inStock) "In Stock • ${product.stockCount} left"
                     else "Out of Stock",
                   style = MaterialTheme.typography.labelSmall,
-                  fontWeight = FontWeight.SemiBold,
+                  fontWeight = FontWeight.Bold,
                   color =
                     if (product.inStock) EmeraldSuccess else MaterialTheme.colorScheme.error,
                   modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
@@ -313,6 +389,7 @@ fun ProductDetailScreen(
             Text(
               text = product.name,
               style = MaterialTheme.typography.headlineSmall,
+              fontWeight = FontWeight.ExtraBold,
               color = MaterialTheme.colorScheme.onSurface,
             )
 
@@ -324,10 +401,10 @@ fun ProductDetailScreen(
               discountPercent = product.discountPercent,
             )
 
-            // Delivery info card
+            // Delivery Assurance Card
             Surface(
-              shape = RoundedCornerShape(12.dp),
-              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+              shape = RoundedCornerShape(14.dp),
+              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
             ) {
               Row(
                 modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -342,10 +419,27 @@ fun ProductDetailScreen(
                 Text(
                   text = product.deliveryInfo,
                   style = MaterialTheme.typography.bodyMedium,
-                  fontWeight = FontWeight.Medium,
+                  fontWeight = FontWeight.SemiBold,
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
               }
+            }
+
+            // Guarantee Mini Strip
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              DetailAssuranceChip(
+                icon = Icons.AutoMirrored.Rounded.AssignmentReturn,
+                label = "7-Day Returns",
+                modifier = Modifier.weight(1f),
+              )
+              DetailAssuranceChip(
+                icon = Icons.Rounded.Security,
+                label = "Authentic Brand",
+                modifier = Modifier.weight(1f),
+              )
             }
           }
         }
@@ -364,6 +458,7 @@ fun ProductDetailScreen(
                 Text(
                   text = "Color / Edition: ${uiState.selectedColor}",
                   style = MaterialTheme.typography.titleSmall,
+                  fontWeight = FontWeight.Bold,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                   product.availableColors.forEach { colorOption ->
@@ -382,6 +477,7 @@ fun ProductDetailScreen(
                 Text(
                   text = "Size: ${uiState.selectedSize}",
                   style = MaterialTheme.typography.titleSmall,
+                  fontWeight = FontWeight.Bold,
                 )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                   product.availableSizes.forEach { sizeOption ->
@@ -400,9 +496,13 @@ fun ProductDetailScreen(
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              Text(text = "Quantity", style = MaterialTheme.typography.titleSmall)
+              Text(
+                text = "Quantity",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+              )
               Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(14.dp),
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 color = MaterialTheme.colorScheme.background,
               ) {
@@ -417,6 +517,7 @@ fun ProductDetailScreen(
                   Text(
                     text = uiState.quantity.toString(),
                     style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 12.dp).testTag("detail_qty_text"),
                   )
                   IconButton(
@@ -433,7 +534,7 @@ fun ProductDetailScreen(
         }
       }
 
-      // Description & Specifications
+      // Description & Alternating-Row Specifications
       item {
         Spacer(modifier = Modifier.height(10.dp))
         Surface(color = MaterialTheme.colorScheme.surface) {
@@ -441,7 +542,11 @@ fun ProductDetailScreen(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
           ) {
-            Text(text = "Product Overview", style = MaterialTheme.typography.titleLarge)
+            Text(
+              text = "Product Overview",
+              style = MaterialTheme.typography.titleLarge,
+              fontWeight = FontWeight.ExtraBold,
+            )
             Text(
               text = product.description,
               style = MaterialTheme.typography.bodyLarge,
@@ -450,25 +555,41 @@ fun ProductDetailScreen(
 
             if (product.specifications.isNotEmpty()) {
               HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-              Text(text = "Specifications", style = MaterialTheme.typography.titleMedium)
-              product.specifications.entries.forEach { (key, value) ->
-                Row(
-                  modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                  horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                  Text(
-                    text = key,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(0.45f),
-                  )
-                  Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(0.55f),
-                  )
+              Text(
+                text = "Specifications",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+              )
+              Column(
+                modifier =
+                  Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+              ) {
+                product.specifications.entries.forEachIndexed { idx, (key, value) ->
+                  val rowBg =
+                    if (idx % 2 == 0) MaterialTheme.colorScheme.background
+                    else MaterialTheme.colorScheme.surface
+                  Row(
+                    modifier =
+                      Modifier.fillMaxWidth()
+                        .background(rowBg)
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                  ) {
+                    Text(
+                      text = key,
+                      style = MaterialTheme.typography.bodyMedium,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                      modifier = Modifier.weight(0.45f),
+                    )
+                    Text(
+                      text = value,
+                      style = MaterialTheme.typography.bodyMedium,
+                      fontWeight = FontWeight.SemiBold,
+                      color = MaterialTheme.colorScheme.onSurface,
+                      modifier = Modifier.weight(0.55f),
+                    )
+                  }
                 }
               }
             }
@@ -489,7 +610,11 @@ fun ProductDetailScreen(
               horizontalArrangement = Arrangement.SpaceBetween,
               verticalAlignment = Alignment.CenterVertically,
             ) {
-              Text(text = "Customer Reviews", style = MaterialTheme.typography.titleLarge)
+              Text(
+                text = "Customer Reviews",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+              )
               RatingBadge(rating = product.rating, reviewCount = product.reviewCount)
             }
             product.reviews.forEach { review -> ReviewCard(review = review) }
@@ -500,10 +625,11 @@ fun ProductDetailScreen(
       // Similar Products
       if (uiState.similarProducts.isNotEmpty()) {
         item {
-          Spacer(modifier = Modifier.height(18.dp))
+          Spacer(modifier = Modifier.height(20.dp))
           Text(
             text = "Similar Products",
             style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(horizontal = 16.dp),
           )
           Spacer(modifier = Modifier.height(10.dp))
@@ -518,7 +644,7 @@ fun ProductDetailScreen(
                 onClick = { onOpenProduct(similar.id) },
                 onToggleWishlist = { onToggleWishlist(similar.id) },
                 onAddToCart = { onAddSimilarToCart(similar) },
-                modifier = Modifier.width(174.dp),
+                modifier = Modifier.width(178.dp),
               )
             }
           }
@@ -529,15 +655,49 @@ fun ProductDetailScreen(
 }
 
 @Composable
+private fun DetailAssuranceChip(
+  icon: ImageVector,
+  label: String,
+  modifier: Modifier = Modifier,
+) {
+  Surface(
+    modifier = modifier,
+    shape = RoundedCornerShape(12.dp),
+    color = MaterialTheme.colorScheme.background,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(16.dp),
+      )
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+      )
+    }
+  }
+}
+
+@Composable
 private fun ReviewCard(review: ProductReview) {
   Surface(
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(16.dp),
     color = MaterialTheme.colorScheme.background,
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
   ) {
     Column(
-      modifier = Modifier.fillMaxWidth().padding(12.dp),
-      verticalArrangement = Arrangement.spacedBy(6.dp),
+      modifier = Modifier.fillMaxWidth().padding(14.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Row(
         modifier = Modifier.fillMaxWidth(),
@@ -546,20 +706,40 @@ private fun ReviewCard(review: ProductReview) {
       ) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          Text(
-            text = review.authorName,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          if (review.verifiedPurchase) {
-            Icon(
-              imageVector = Icons.Rounded.Verified,
-              contentDescription = "Verified purchase",
-              tint = MaterialTheme.colorScheme.primary,
-              modifier = Modifier.size(14.dp),
+          Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.size(30.dp),
+          ) {
+            Box(contentAlignment = Alignment.Center) {
+              Text(
+                text = review.authorName.take(1).uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+              )
+            }
+          }
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+          ) {
+            Text(
+              text = review.authorName,
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
             )
+            if (review.verifiedPurchase) {
+              Icon(
+                imageVector = Icons.Rounded.Verified,
+                contentDescription = "Verified purchase",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp),
+              )
+            }
           }
         }
         Text(

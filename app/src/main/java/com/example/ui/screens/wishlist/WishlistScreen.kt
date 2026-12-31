@@ -36,8 +36,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.model.Product
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.PriceDisplayRow
@@ -60,7 +62,9 @@ fun WishlistScreen(
 ) {
   Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     TopAppBar(
-      title = { Text("Wishlist (${uiState.products.size})") },
+      title = {
+        Text("Wishlist (${uiState.products.size})", fontWeight = FontWeight.Bold)
+      },
       navigationIcon = {
         if (showBackButton) {
           IconButton(onClick = onBack, modifier = Modifier.testTag("wishlist_back_btn")) {
@@ -107,9 +111,9 @@ private fun WishlistCard(
   onMoveToCart: () -> Unit,
 ) {
   Card(
-    shape = RoundedCornerShape(18.dp),
+    shape = RoundedCornerShape(20.dp),
     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
     modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenProduct),
   ) {
     Row(
@@ -122,8 +126,9 @@ private fun WishlistCard(
         contentDescription = product.name,
         category = product.category,
         brand = product.brand,
-        shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.size(104.dp),
+        productId = product.id,
+        shape = RoundedCornerShape(15.dp),
+        modifier = Modifier.size(106.dp),
       )
 
       Column(modifier = Modifier.weight(1f)) {
@@ -135,14 +140,17 @@ private fun WishlistCard(
           Text(
             text = product.brand.uppercase(),
             style = MaterialTheme.typography.labelSmall,
+            letterSpacing = 0.5.sp,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary,
           )
-          IconButton(onClick = onRemove, modifier = Modifier.size(32.dp)) {
+          // Full 48.dp touch target for accessibility
+          IconButton(onClick = onRemove) {
             Icon(
               imageVector = Icons.Filled.Favorite,
               contentDescription = "Remove from wishlist",
               tint = DiscountCoral,
-              modifier = Modifier.size(18.dp),
+              modifier = Modifier.size(20.dp),
             )
           }
         }
@@ -150,11 +158,12 @@ private fun WishlistCard(
         Text(
           text = product.name,
           style = MaterialTheme.typography.titleMedium,
+          fontWeight = FontWeight.SemiBold,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(5.dp))
         RatingBadge(rating = product.rating, reviewCount = product.reviewCount)
         Spacer(modifier = Modifier.height(6.dp))
         PriceDisplayRow(
@@ -166,16 +175,19 @@ private fun WishlistCard(
         Button(
           onClick = onMoveToCart,
           enabled = product.inStock,
-          shape = RoundedCornerShape(10.dp),
-          modifier = Modifier.height(38.dp).testTag("wishlist_move_to_cart_${product.id}"),
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.height(42.dp).testTag("wishlist_move_to_cart_${product.id}"),
         ) {
           Icon(
             Icons.Rounded.AddShoppingCart,
             contentDescription = null,
-            modifier = Modifier.size(15.dp),
+            modifier = Modifier.size(16.dp),
           )
           Spacer(modifier = Modifier.width(6.dp))
-          Text(if (product.inStock) "Move to Cart" else "Out of Stock")
+          Text(
+            if (product.inStock) "Move to Cart" else "Out of Stock",
+            fontWeight = FontWeight.Bold,
+          )
         }
       }
     }

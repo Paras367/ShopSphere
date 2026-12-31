@@ -171,13 +171,15 @@ fun ProfileScreen(
               Surface(
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(58.dp),
+                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                modifier = Modifier.size(62.dp),
               ) {
                 Box(contentAlignment = Alignment.Center) {
                   if (uiState.user != null) {
                     Text(
                       text = uiState.user.name.take(1).uppercase(),
                       style = MaterialTheme.typography.headlineSmall,
+                      fontWeight = FontWeight.ExtraBold,
                       color = MaterialTheme.colorScheme.primary,
                     )
                   } else {
@@ -194,6 +196,7 @@ fun ProfileScreen(
                 Text(
                   text = uiState.user?.name ?: "Guest Shopper",
                   style = MaterialTheme.typography.titleLarge,
+                  fontWeight = FontWeight.ExtraBold,
                 )
                 Text(
                   text = uiState.user?.email ?: "Sign in to save your profile & sync details",
@@ -217,19 +220,31 @@ fun ProfileScreen(
               Button(
                 onClick = onOpenLogin,
                 shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(46.dp).testTag("profile_signin_btn"),
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("profile_signin_btn"),
               ) {
-                Text("Sign In / Create Account")
+                Text("Sign In / Create Account", fontWeight = FontWeight.Bold)
               }
             } else {
-              Spacer(modifier = Modifier.height(14.dp))
+              Spacer(modifier = Modifier.height(16.dp))
               Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
               ) {
-                ProfileStatPill(label = "Orders", value = uiState.orders.size.toString())
-                ProfileStatPill(label = "Wishlist", value = uiState.wishlistCount.toString())
-                ProfileStatPill(label = "In Cart", value = uiState.cartCount.toString())
+                ProfileStatPill(
+                  label = "Orders",
+                  value = uiState.orders.size.toString(),
+                  modifier = Modifier.weight(1f),
+                )
+                ProfileStatPill(
+                  label = "Wishlist",
+                  value = uiState.wishlistCount.toString(),
+                  modifier = Modifier.weight(1f),
+                )
+                ProfileStatPill(
+                  label = "In Cart",
+                  value = uiState.cartCount.toString(),
+                  modifier = Modifier.weight(1f),
+                )
               }
             }
           }
@@ -359,19 +374,29 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileStatPill(label: String, value: String) {
-  Column(horizontalAlignment = Alignment.CenterHorizontally) {
-    Text(
-      text = value,
-      style = MaterialTheme.typography.titleLarge,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.primary,
-    )
-    Text(
-      text = label,
-      style = MaterialTheme.typography.bodySmall,
-      color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+private fun ProfileStatPill(label: String, value: String, modifier: Modifier = Modifier) {
+  Surface(
+    modifier = modifier,
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.background,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.55f)),
+  ) {
+    Column(
+      modifier = Modifier.padding(vertical = 10.dp),
+      horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+      Text(
+        text = value,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.ExtraBold,
+        color = MaterialTheme.colorScheme.primary,
+      )
+      Text(
+        text = label,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+    }
   }
 }
 
@@ -605,11 +630,11 @@ fun SavedAddressesScreen(
                     }
                   }
                 }
-                IconButton(onClick = { onDeleteAddress(addr.id) }, modifier = Modifier.size(32.dp)) {
+                IconButton(onClick = { onDeleteAddress(addr.id) }) {
                   Icon(
                     Icons.Rounded.DeleteOutline,
                     contentDescription = "Delete address",
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(20.dp),
                   )
                 }
               }
@@ -796,6 +821,8 @@ fun OrderDetailScreen(
                 contentDescription = item.productName,
                 category = com.example.model.ProductCategory.ELECTRONICS,
                 brand = item.brand,
+                productId = item.productId,
+                shape = RoundedCornerShape(12.dp),
                 modifier = Modifier.size(64.dp),
               )
               Column(modifier = Modifier.weight(1f)) {

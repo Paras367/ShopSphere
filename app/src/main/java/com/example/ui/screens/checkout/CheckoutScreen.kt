@@ -164,22 +164,25 @@ fun CheckoutScreen(
 
 @Composable
 private fun CheckoutStepper(currentStep: CheckoutStep) {
-  Surface(color = MaterialTheme.colorScheme.surface) {
+  Surface(
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+  ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-      horizontalArrangement = Arrangement.SpaceBetween,
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      CheckoutStep.entries.forEach { step ->
+      val steps = CheckoutStep.entries
+      steps.forEachIndexed { index, step ->
         val completed = step.stepNumber < currentStep.stepNumber
         val active = step == currentStep
         Column(
           horizontalAlignment = Alignment.CenterHorizontally,
-          modifier = Modifier.weight(1f),
+          modifier = Modifier.width(68.dp),
         ) {
           Box(
             modifier =
-              Modifier.size(28.dp)
+              Modifier.size(30.dp)
                 .clip(CircleShape)
                 .background(
                   when {
@@ -201,20 +204,38 @@ private fun CheckoutStepper(currentStep: CheckoutStep) {
               Text(
                 text = step.stepNumber.toString(),
                 style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
                 color =
                   if (active) MaterialTheme.colorScheme.onPrimary
                   else MaterialTheme.colorScheme.onSurfaceVariant,
               )
             }
           }
-          Spacer(modifier = Modifier.height(4.dp))
+          Spacer(modifier = Modifier.height(5.dp))
           Text(
             text = step.title,
             style = MaterialTheme.typography.labelSmall,
-            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (active || completed) FontWeight.Bold else FontWeight.Medium,
             color =
-              if (active) MaterialTheme.colorScheme.primary
-              else MaterialTheme.colorScheme.onSurfaceVariant,
+              when {
+                completed -> EmeraldSuccess
+                active -> MaterialTheme.colorScheme.primary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+              },
+            maxLines = 1,
+          )
+        }
+        if (index < steps.lastIndex) {
+          Box(
+            modifier =
+              Modifier.weight(1f)
+                .padding(bottom = 18.dp)
+                .height(2.5.dp)
+                .clip(CircleShape)
+                .background(
+                  if (step.stepNumber < currentStep.stepNumber) EmeraldSuccess
+                  else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                )
           )
         }
       }
@@ -380,6 +401,8 @@ private fun SummaryStepContent(
             contentDescription = item.product.name,
             category = item.product.category,
             brand = item.product.brand,
+            productId = item.product.id,
+            shape = RoundedCornerShape(12.dp),
             modifier = Modifier.size(64.dp),
           )
           Column(modifier = Modifier.weight(1f)) {

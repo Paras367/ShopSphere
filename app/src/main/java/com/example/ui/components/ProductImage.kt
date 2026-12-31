@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,12 +39,64 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil.compose.SubcomposeAsyncImage
+import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.R
 import com.example.model.ProductCategory
+
+/**
+ * Resolves any local asset key (e.g. "local://img_cat_shoes" or "img_cat_shoes") — or legacy
+ * remote URLs saved in older Firestore orders — directly to a bundled `R.drawable.*` resource so
+ * zero network image requests are required.
+ */
+@DrawableRes
+fun resolveProductDrawableRes(
+  imageKey: String,
+  category: ProductCategory,
+  productId: String = "",
+): Int {
+  val normalizedKey = imageKey.removePrefix("local://").trim().lowercase()
+  return when {
+    normalizedKey == "img_banner_tech" || normalizedKey == "img_cat_electronics" ->
+      R.drawable.img_banner_tech_1795888052081
+    normalizedKey == "img_banner_fashion" || normalizedKey == "img_cat_fashion" ->
+      R.drawable.img_banner_fashion_1795888051733
+    normalizedKey == "img_banner_home" || normalizedKey == "img_cat_home" ->
+      R.drawable.img_banner_home_1795888053447
+    normalizedKey == "img_cat_shoes" -> R.drawable.img_cat_shoes
+    normalizedKey == "img_cat_beauty" -> R.drawable.img_cat_beauty
+    normalizedKey == "img_cat_sports" -> R.drawable.img_cat_sports
+    normalizedKey == "img_cat_accessories" -> R.drawable.img_cat_accessories
+    normalizedKey == "img_cat_books" -> R.drawable.img_cat_books
+    productId.startsWith("elec_") -> R.drawable.img_banner_tech_1795888052081
+    productId.startsWith("fash_") -> R.drawable.img_banner_fashion_1795888051733
+    productId.startsWith("shoe_") -> R.drawable.img_cat_shoes
+    productId.startsWith("beau_") -> R.drawable.img_cat_beauty
+    productId.startsWith("home_") -> R.drawable.img_banner_home_1795888053447
+    productId.startsWith("sprt_") -> R.drawable.img_cat_sports
+    productId.startsWith("acc_") -> R.drawable.img_cat_accessories
+    productId.startsWith("book_") -> R.drawable.img_cat_books
+    else -> categoryImageRes(category)
+  }
+}
+
+@DrawableRes
+fun categoryImageRes(category: ProductCategory): Int =
+  when (category) {
+    ProductCategory.ELECTRONICS -> R.drawable.img_banner_tech_1795888052081
+    ProductCategory.FASHION -> R.drawable.img_banner_fashion_1795888051733
+    ProductCategory.SHOES -> R.drawable.img_cat_shoes
+    ProductCategory.BEAUTY -> R.drawable.img_cat_beauty
+    ProductCategory.HOME_KITCHEN -> R.drawable.img_banner_home_1795888053447
+    ProductCategory.SPORTS -> R.drawable.img_cat_sports
+    ProductCategory.ACCESSORIES -> R.drawable.img_cat_accessories
+    ProductCategory.BOOKS -> R.drawable.img_cat_books
+  }
 
 @Composable
 fun ProductImage(
@@ -50,29 +104,37 @@ fun ProductImage(
   contentDescription: String,
   category: ProductCategory,
   brand: String = "",
+  productId: String = "",
   modifier: Modifier = Modifier,
   shape: Shape = MaterialTheme.shapes.medium,
   contentScale: ContentScale = ContentScale.Crop,
 ) {
   val context = LocalContext.current
-
-  SubcomposeAsyncImage(
-    model =
-      ImageRequest.Builder(context)
-        .data(imageUrl)
-        .crossfade(durationMillis = 300)
-        .build(),
-    contentDescription = contentDescription,
-    contentScale = contentScale,
-    modifier = modifier.clip(shape),
-    loading = { ShimmerPlaceholder(modifier = Modifier.fillMaxSize()) },
-    error = {
-      CategoryFallbackArtwork(
+  val isPreview = LocalInspectionMode.current
+  val resId =
+    remember(imageUrl, category, productId) {
+      resolveProductDrawableRes(
+        imageKey = imageUrl,
         category = category,
-        brand = brand,
-        modifier = Modifier.fillMaxSize(),
+        productId = productId,
       )
-    },
+    }
+
+  val model =
+    remember(context, resId) {
+      ImageRequest.Builder(context)
+        .data(resId)
+        .crossfade(durationMillis = 220)
+        .build()
+    }
+
+  AsyncImage(
+    model = model,
+    contentDescription = contentDescription,
+    placeholder = if (isPreview) painterResource(resId) else painterResource(resId),
+    error = painterResource(resId),
+    contentScale = contentScale,
+    modifier = modifier.clip(shape).background(MaterialTheme.colorScheme.surfaceVariant),
   )
 }
 

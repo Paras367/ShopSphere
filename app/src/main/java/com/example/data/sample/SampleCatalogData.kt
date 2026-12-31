@@ -114,12 +114,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 1240,
         category = ProductCategory.ELECTRONICS,
-        imageUrl = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80",
-          ),
+        imageUrl = "local://img_cat_electronics",
+        galleryUrls = listOf("local://img_cat_electronics", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 24,
         availableColors = listOf("Midnight Navy", "Matte Black", "Silver Mist"),
@@ -148,12 +144,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 860,
         category = ProductCategory.ELECTRONICS,
-        imageUrl = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80",
-          ),
+        imageUrl = "local://img_cat_electronics",
+        galleryUrls = listOf("local://img_cat_electronics", "local://img_cat_sports"),
         inStock = true,
         stockCount = 15,
         availableColors = listOf("Graphite", "Deep Navy", "Titanium"),
@@ -182,11 +174,8 @@ object SampleCatalogData {
         rating = 4.9,
         reviewCount = 532,
         category = ProductCategory.ELECTRONICS,
-        imageUrl = "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_electronics",
+        galleryUrls = listOf("local://img_cat_electronics", "local://img_cat_home"),
         inStock = true,
         stockCount = 19,
         availableColors = listOf("Slate Blue", "Chalk White"),
@@ -215,11 +204,8 @@ object SampleCatalogData {
         rating = 4.5,
         reviewCount = 410,
         category = ProductCategory.ELECTRONICS,
-        imageUrl = "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_electronics",
+        galleryUrls = listOf("local://img_cat_electronics", "local://img_cat_home"),
         inStock = true,
         stockCount = 34,
         availableColors = listOf("Cobalt", "Charcoal", "Sand"),
@@ -249,11 +235,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 389,
         category = ProductCategory.FASHION,
-        imageUrl = "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_fashion",
+        galleryUrls = listOf("local://img_cat_fashion", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 28,
         availableColors = listOf("Navy", "Oatmeal", "Charcoal"),
@@ -281,11 +264,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 275,
         category = ProductCategory.FASHION,
-        imageUrl = "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_fashion",
+        galleryUrls = listOf("local://img_cat_fashion", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 40,
         availableColors = listOf("Crisp White", "Sky Blue", "Olive"),
@@ -313,11 +293,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 198,
         category = ProductCategory.FASHION,
-        imageUrl = "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_fashion",
+        galleryUrls = listOf("local://img_cat_fashion", "local://img_cat_shoes"),
         inStock = true,
         stockCount = 12,
         availableColors = listOf("Stone Beige", "Deep Navy"),
@@ -345,11 +322,8 @@ object SampleCatalogData {
         rating = 4.5,
         reviewCount = 910,
         category = ProductCategory.FASHION,
-        imageUrl = "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_fashion",
+        galleryUrls = listOf("local://img_cat_fashion", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 65,
         availableColors = listOf("Black & White", "Navy & Grey"),
@@ -379,12 +353,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 1120,
         category = ProductCategory.SHOES,
-        imageUrl = "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
-            "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=800&q=80",
-          ),
+        imageUrl = "local://img_cat_shoes",
+        galleryUrls = listOf("local://img_cat_shoes", "local://img_cat_sports"),
         inStock = true,
         stockCount = 22,
         availableColors = listOf("Electric Blue", "Crimson Red", "Pure White"),
@@ -412,11 +382,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 485,
         category = ProductCategory.SHOES,
-        imageUrl = "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_shoes",
+        galleryUrls = listOf("local://img_cat_shoes", "local://img_cat_fashion"),
         inStock = true,
         stockCount = 18,
         availableColors = listOf("Chalk White", "Sand Suede", "Navy"),
@@ -444,11 +411,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 214,
         category = ProductCategory.SHOES,
-        imageUrl = "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_shoes",
+        galleryUrls = listOf("local://img_cat_shoes", "local://img_cat_sports"),
         inStock = true,
         stockCount = 9,
         availableColors = listOf("Earth Brown", "Slate Black"),
@@ -476,11 +440,8 @@ object SampleCatalogData {
         rating = 4.4,
         reviewCount = 630,
         category = ProductCategory.SHOES,
-        imageUrl = "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_shoes",
+        galleryUrls = listOf("local://img_cat_shoes", "local://img_cat_fashion"),
         inStock = false,
         stockCount = 0,
         availableColors = listOf("Cloud Grey", "Navy"),
@@ -510,11 +471,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 1540,
         category = ProductCategory.BEAUTY,
-        imageUrl = "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_beauty",
+        galleryUrls = listOf("local://img_cat_beauty", "local://img_cat_home"),
         inStock = true,
         stockCount = 50,
         availableColors = listOf("30ml Amber Dropper"),
@@ -542,11 +500,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 870,
         category = ProductCategory.BEAUTY,
-        imageUrl = "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_beauty",
+        galleryUrls = listOf("local://img_cat_beauty", "local://img_cat_home"),
         inStock = true,
         stockCount = 42,
         availableColors = listOf("50ml Jar"),
@@ -574,11 +529,8 @@ object SampleCatalogData {
         rating = 4.9,
         reviewCount = 312,
         category = ProductCategory.BEAUTY,
-        imageUrl = "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_beauty",
+        galleryUrls = listOf("local://img_cat_beauty", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 14,
         availableColors = listOf("100ml Glass Flacon"),
@@ -606,11 +558,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 1090,
         category = ProductCategory.BEAUTY,
-        imageUrl = "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_beauty",
+        galleryUrls = listOf("local://img_cat_beauty", "local://img_cat_sports"),
         inStock = true,
         stockCount = 80,
         availableColors = listOf("Invisible Finish"),
@@ -640,11 +589,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 460,
         category = ProductCategory.HOME_KITCHEN,
-        imageUrl = "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_home",
+        galleryUrls = listOf("local://img_cat_home", "local://img_cat_books"),
         inStock = true,
         stockCount = 16,
         availableColors = listOf("Matte Black", "Stone White"),
@@ -672,11 +618,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 340,
         category = ProductCategory.HOME_KITCHEN,
-        imageUrl = "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_home",
+        galleryUrls = listOf("local://img_cat_home", "local://img_cat_electronics"),
         inStock = true,
         stockCount = 27,
         availableColors = listOf("Charcoal", "Brushed Silver"),
@@ -704,11 +647,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 290,
         category = ProductCategory.HOME_KITCHEN,
-        imageUrl = "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_home",
+        galleryUrls = listOf("local://img_cat_home", "local://img_cat_beauty"),
         inStock = true,
         stockCount = 11,
         availableColors = listOf("Warm Sand", "Mist Grey"),
@@ -736,11 +676,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 615,
         category = ProductCategory.HOME_KITCHEN,
-        imageUrl = "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1585771724684-38269d6639fd?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_home",
+        galleryUrls = listOf("local://img_cat_home", "local://img_cat_electronics"),
         inStock = true,
         stockCount = 13,
         availableColors = listOf("Glacier White"),
@@ -770,11 +707,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 520,
         category = ProductCategory.SPORTS,
-        imageUrl = "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_sports",
+        galleryUrls = listOf("local://img_cat_sports", "local://img_cat_shoes"),
         inStock = true,
         stockCount = 30,
         availableColors = listOf("Natural Cork", "Deep Navy"),
@@ -802,11 +736,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 1380,
         category = ProductCategory.SPORTS,
-        imageUrl = "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_sports",
+        galleryUrls = listOf("local://img_cat_sports", "local://img_cat_accessories"),
         inStock = true,
         stockCount = 75,
         availableColors = listOf("Deep Navy", "Electric Blue", "Matte Black"),
@@ -834,11 +765,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 340,
         category = ProductCategory.SPORTS,
-        imageUrl = "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_sports",
+        galleryUrls = listOf("local://img_cat_sports", "local://img_cat_shoes"),
         inStock = true,
         stockCount = 8,
         availableColors = listOf("Matte Black"),
@@ -866,11 +794,8 @@ object SampleCatalogData {
         rating = 4.5,
         reviewCount = 264,
         category = ProductCategory.SPORTS,
-        imageUrl = "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_sports",
+        galleryUrls = listOf("local://img_cat_sports", "local://img_cat_shoes"),
         inStock = true,
         stockCount = 21,
         availableColors = listOf("Electric Blue", "Neon Lime"),
@@ -900,11 +825,8 @@ object SampleCatalogData {
         rating = 4.9,
         reviewCount = 740,
         category = ProductCategory.ACCESSORIES,
-        imageUrl = "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_accessories",
+        galleryUrls = listOf("local://img_cat_accessories", "local://img_cat_fashion"),
         inStock = true,
         stockCount = 26,
         availableColors = listOf("Deep Navy", "Charcoal"),
@@ -932,11 +854,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 315,
         category = ProductCategory.ACCESSORIES,
-        imageUrl = "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_accessories",
+        galleryUrls = listOf("local://img_cat_accessories", "local://img_cat_fashion"),
         inStock = true,
         stockCount = 38,
         availableColors = listOf("Tortoise Shell", "Jet Black"),
@@ -964,11 +883,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 248,
         category = ProductCategory.ACCESSORIES,
-        imageUrl = "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_accessories",
+        galleryUrls = listOf("local://img_cat_accessories", "local://img_cat_fashion"),
         inStock = true,
         stockCount = 17,
         availableColors = listOf("Taupe", "Espresso", "Black"),
@@ -996,11 +912,8 @@ object SampleCatalogData {
         rating = 4.6,
         reviewCount = 490,
         category = ProductCategory.ACCESSORIES,
-        imageUrl = "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_accessories",
+        galleryUrls = listOf("local://img_cat_accessories", "local://img_cat_books"),
         inStock = true,
         stockCount = 45,
         availableColors = listOf("Saddle Tan", "Midnight Navy"),
@@ -1030,11 +943,8 @@ object SampleCatalogData {
         rating = 4.9,
         reviewCount = 4210,
         category = ProductCategory.BOOKS,
-        imageUrl = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_books",
+        galleryUrls = listOf("local://img_cat_books", "local://img_cat_home"),
         inStock = true,
         stockCount = 90,
         availableColors = listOf("Hardcover"),
@@ -1062,11 +972,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 1650,
         category = ProductCategory.BOOKS,
-        imageUrl = "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_books",
+        galleryUrls = listOf("local://img_cat_books", "local://img_cat_home"),
         inStock = true,
         stockCount = 44,
         availableColors = listOf("Revised Paperback"),
@@ -1094,11 +1001,8 @@ object SampleCatalogData {
         rating = 4.7,
         reviewCount = 980,
         category = ProductCategory.BOOKS,
-        imageUrl = "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_books",
+        galleryUrls = listOf("local://img_cat_books", "local://img_cat_electronics"),
         inStock = true,
         stockCount = 31,
         availableColors = listOf("Paperback"),
@@ -1126,11 +1030,8 @@ object SampleCatalogData {
         rating = 4.8,
         reviewCount = 3120,
         category = ProductCategory.BOOKS,
-        imageUrl = "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=800&q=80",
-        galleryUrls =
-          listOf(
-            "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=800&q=80"
-          ),
+        imageUrl = "local://img_cat_books",
+        galleryUrls = listOf("local://img_cat_books", "local://img_cat_home"),
         inStock = true,
         stockCount = 72,
         availableColors = listOf("Deluxe Flexibound"),

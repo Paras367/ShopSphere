@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -53,7 +53,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -64,48 +66,65 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.domain.PricingCalculator
 import com.example.ui.theme.AmberRating
 import com.example.ui.theme.DeepNavy
 import com.example.ui.theme.DiscountCoral
 import com.example.ui.theme.DiscountCoralSoft
 import com.example.ui.theme.ElectricBlue
+import com.example.ui.theme.NavySurface
 
 @Composable
 fun ShopSphereLogo(modifier: Modifier = Modifier) {
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
+    horizontalArrangement = Arrangement.spacedBy(9.dp),
   ) {
-    Surface(
-      shape = RoundedCornerShape(10.dp),
-      color = DeepNavy,
-      modifier = Modifier.size(34.dp),
+    Box(
+      modifier =
+        Modifier.size(36.dp)
+          .clip(RoundedCornerShape(11.dp))
+          .background(
+            Brush.linearGradient(
+              colors = listOf(DeepNavy, NavySurface, ElectricBlue.copy(alpha = 0.85f))
+            )
+          ),
+      contentAlignment = Alignment.Center,
     ) {
-      Canvas(modifier = Modifier.padding(6.dp)) {
+      Canvas(modifier = Modifier.size(22.dp)) {
         val center = Offset(size.width / 2f, size.height / 2f)
         drawCircle(
-          color = Color.White,
+          color = Color.White.copy(alpha = 0.92f),
           radius = size.minDimension * 0.36f,
           center = center,
-          style = Stroke(width = 2.4.dp.toPx()),
+          style = Stroke(width = 2.2.dp.toPx()),
         )
         drawArc(
-          color = ElectricBlue,
-          startAngle = -35f,
-          sweepAngle = 210f,
+          color = Color(0xFF7CA4FF),
+          startAngle = -40f,
+          sweepAngle = 215f,
           useCenter = false,
-          style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round),
+          style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round),
         )
       }
     }
-    Column {
+    Column(verticalArrangement = Arrangement.spacedBy((-1).dp)) {
       Text(
         text = "ShopSphere",
         style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = (-0.4).sp,
         color = MaterialTheme.colorScheme.onSurface,
+      )
+      Text(
+        text = "CURATED LIVING",
+        style = MaterialTheme.typography.labelSmall,
+        fontSize = 9.sp,
+        letterSpacing = 1.4.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = MaterialTheme.colorScheme.primary,
       )
     }
   }
@@ -122,18 +141,29 @@ fun RatingBadge(
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.spacedBy(4.dp),
   ) {
-    Icon(
-      imageVector = Icons.Filled.Star,
-      contentDescription = "Rating",
-      tint = AmberRating,
-      modifier = Modifier.size(14.dp),
-    )
-    Text(
-      text = String.format(java.util.Locale.US, "%.1f", rating),
-      style = MaterialTheme.typography.labelMedium,
-      fontWeight = FontWeight.SemiBold,
-      color = MaterialTheme.colorScheme.onSurface,
-    )
+    Surface(
+      shape = RoundedCornerShape(6.dp),
+      color = AmberRating.copy(alpha = 0.14f),
+    ) {
+      Row(
+        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Star,
+          contentDescription = "Rating",
+          tint = AmberRating,
+          modifier = Modifier.size(12.dp),
+        )
+        Text(
+          text = String.format(java.util.Locale.US, "%.1f", rating),
+          style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+        )
+      }
+    }
     if (reviewCount != null) {
       Text(
         text = "($reviewCount)",
@@ -160,7 +190,8 @@ fun PriceDisplayRow(
     Text(
       text = PricingCalculator.formatCurrency(currentPrice),
       style = MaterialTheme.typography.titleMedium,
-      fontWeight = FontWeight.Bold,
+      fontWeight = FontWeight.ExtraBold,
+      letterSpacing = (-0.3).sp,
       color = MaterialTheme.colorScheme.onSurface,
     )
     if (originalPrice > currentPrice) {
@@ -202,24 +233,34 @@ fun EmptyStateView(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.Center,
   ) {
-    Surface(
-      shape = CircleShape,
-      color = MaterialTheme.colorScheme.primaryContainer,
-      modifier = Modifier.size(84.dp),
+    Box(
+      modifier =
+        Modifier.size(104.dp)
+          .clip(CircleShape)
+          .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)),
+      contentAlignment = Alignment.Center,
     ) {
-      Box(contentAlignment = Alignment.Center) {
-        Icon(
-          imageVector = icon,
-          contentDescription = null,
-          tint = MaterialTheme.colorScheme.primary,
-          modifier = Modifier.size(40.dp),
-        )
+      Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)),
+        modifier = Modifier.size(74.dp),
+      ) {
+        Box(contentAlignment = Alignment.Center) {
+          Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(34.dp),
+          )
+        }
       }
     }
-    Spacer(modifier = Modifier.height(20.dp))
+    Spacer(modifier = Modifier.height(22.dp))
     Text(
       text = title,
       style = MaterialTheme.typography.headlineSmall,
+      fontWeight = FontWeight.Bold,
       color = MaterialTheme.colorScheme.onBackground,
       textAlign = TextAlign.Center,
     )
@@ -231,13 +272,13 @@ fun EmptyStateView(
       textAlign = TextAlign.Center,
     )
     if (actionLabel != null && onAction != null) {
-      Spacer(modifier = Modifier.height(24.dp))
+      Spacer(modifier = Modifier.height(26.dp))
       Button(
         onClick = onAction,
         shape = RoundedCornerShape(14.dp),
-        modifier = Modifier.height(48.dp).testTag("empty_state_action"),
+        modifier = Modifier.height(50.dp).testTag("empty_state_action"),
       ) {
-        Text(text = actionLabel)
+        Text(text = actionLabel, fontWeight = FontWeight.SemiBold)
       }
     }
   }
@@ -265,82 +306,85 @@ fun ShopSphereBottomBar(
 ) {
   Surface(
     color = MaterialTheme.colorScheme.surface,
-    tonalElevation = 3.dp,
-    shadowElevation = 8.dp,
+    tonalElevation = 1.dp,
   ) {
-    NavigationBar(
-      containerColor = MaterialTheme.colorScheme.surface,
-      windowInsets = WindowInsets.navigationBars,
-    ) {
-      BottomNavTab.entries.forEach { tab ->
-        val selected =
-          when (tab) {
-            BottomNavTab.HOME -> currentRoute == "home"
-            BottomNavTab.SHOP -> currentRoute?.startsWith("catalog") == true
-            BottomNavTab.WISHLIST -> currentRoute == "wishlist"
-            BottomNavTab.CART -> currentRoute == "cart"
-            BottomNavTab.PROFILE -> currentRoute == "profile"
-          }
+    Column {
+      HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+      NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 0.dp,
+        windowInsets = WindowInsets.navigationBars,
+      ) {
+        BottomNavTab.entries.forEach { tab ->
+          val selected =
+            when (tab) {
+              BottomNavTab.HOME -> currentRoute == "home"
+              BottomNavTab.SHOP -> currentRoute?.startsWith("catalog") == true
+              BottomNavTab.WISHLIST -> currentRoute == "wishlist"
+              BottomNavTab.CART -> currentRoute == "cart"
+              BottomNavTab.PROFILE -> currentRoute == "profile"
+            }
 
-        NavigationBarItem(
-          selected = selected,
-          onClick = { onNavigateTab(tab) },
-          modifier = Modifier.testTag("bottom_nav_${tab.route}"),
-          icon = {
-            val badgeCount =
-              when (tab) {
-                BottomNavTab.CART -> cartItemCount
-                BottomNavTab.WISHLIST -> wishlistCount
-                else -> 0
-              }
-            if (badgeCount > 0) {
-              BadgedBox(
-                badge = {
-                  Badge(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                  ) {
-                    AnimatedContent(
-                      targetState = badgeCount,
-                      transitionSpec = {
-                        (scaleIn() + fadeIn()).togetherWith(scaleOut() + fadeOut())
-                      },
-                      label = "badge_count",
-                    ) { count ->
-                      Text(text = if (count > 99) "99+" else count.toString())
+          NavigationBarItem(
+            selected = selected,
+            onClick = { onNavigateTab(tab) },
+            modifier = Modifier.testTag("bottom_nav_${tab.route}"),
+            icon = {
+              val badgeCount =
+                when (tab) {
+                  BottomNavTab.CART -> cartItemCount
+                  BottomNavTab.WISHLIST -> wishlistCount
+                  else -> 0
+                }
+              if (badgeCount > 0) {
+                BadgedBox(
+                  badge = {
+                    Badge(
+                      containerColor = MaterialTheme.colorScheme.primary,
+                      contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ) {
+                      AnimatedContent(
+                        targetState = badgeCount,
+                        transitionSpec = {
+                          (scaleIn() + fadeIn()).togetherWith(scaleOut() + fadeOut())
+                        },
+                        label = "badge_count",
+                      ) { count ->
+                        Text(text = if (count > 99) "99+" else count.toString())
+                      }
                     }
                   }
+                ) {
+                  Icon(
+                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
+                    contentDescription = tab.label,
+                  )
                 }
-              ) {
+              } else {
                 Icon(
                   imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
                   contentDescription = tab.label,
                 )
               }
-            } else {
-              Icon(
-                imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                contentDescription = tab.label,
+            },
+            label = {
+              Text(
+                text = tab.label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
               )
-            }
-          },
-          label = {
-            Text(
-              text = tab.label,
-              maxLines = 1,
-              overflow = TextOverflow.Ellipsis,
-              fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            )
-          },
-          colors =
-            NavigationBarItemDefaults.colors(
-              selectedIconColor = MaterialTheme.colorScheme.primary,
-              selectedTextColor = MaterialTheme.colorScheme.primary,
-              indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-              unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-              unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        )
+            },
+            colors =
+              NavigationBarItemDefaults.colors(
+                selectedIconColor = MaterialTheme.colorScheme.primary,
+                selectedTextColor = MaterialTheme.colorScheme.primary,
+                indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              ),
+          )
+        }
       }
     }
   }
@@ -359,6 +403,7 @@ fun LocationPickerSheet(
       Text(
         text = "Choose Delivery Location",
         style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
       )
       Spacer(modifier = Modifier.height(4.dp))
@@ -370,46 +415,54 @@ fun LocationPickerSheet(
       Spacer(modifier = Modifier.height(16.dp))
       locations.forEach { location ->
         val isSelected = location == selectedLocation
-        Row(
+        Surface(
+          shape = RoundedCornerShape(14.dp),
+          color =
+            if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+            else Color.Transparent,
           modifier =
             Modifier.fillMaxWidth()
+              .padding(vertical = 3.dp)
+              .clip(RoundedCornerShape(14.dp))
               .clickable {
                 onSelectLocation(location)
                 onDismiss()
-              }
-              .padding(vertical = 14.dp),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.SpaceBetween,
+              },
         ) {
           Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
           ) {
-            Icon(
-              imageVector = Icons.Rounded.LocationOn,
-              contentDescription = null,
-              tint =
-                if (isSelected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-              text = location,
-              style = MaterialTheme.typography.bodyLarge,
-              fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-              color =
-                if (isSelected) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurface,
-            )
-          }
-          if (isSelected) {
-            Icon(
-              imageVector = Icons.Rounded.CheckCircle,
-              contentDescription = "Selected",
-              tint = MaterialTheme.colorScheme.primary,
-            )
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.LocationOn,
+                contentDescription = null,
+                tint =
+                  if (isSelected) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+              Text(
+                text = location,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                color =
+                  if (isSelected) MaterialTheme.colorScheme.primary
+                  else MaterialTheme.colorScheme.onSurface,
+              )
+            }
+            if (isSelected) {
+              Icon(
+                imageVector = Icons.Rounded.CheckCircle,
+                contentDescription = "Selected",
+                tint = MaterialTheme.colorScheme.primary,
+              )
+            }
           }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
       }
       Spacer(modifier = Modifier.height(24.dp))
     }

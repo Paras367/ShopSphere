@@ -116,6 +116,7 @@ fun ProductListingScreen(
         Text(
           text = uiState.filter.category?.displayName ?: "Shop Catalog",
           style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.ExtraBold,
         )
       },
       navigationIcon = {
@@ -259,7 +260,7 @@ fun ProductListingScreen(
             }
           }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.45f))
       }
     }
 
@@ -342,12 +343,31 @@ private fun ProductFilterSheet(
       }
 
       // Price Range
-      Column {
-        Text(
-          text =
-            "Price Range: ${PricingCalculator.formatCurrency(priceRange.start.toInt())} – ${PricingCalculator.formatCurrency(priceRange.endInclusive.toInt())}",
-          style = MaterialTheme.typography.titleSmall,
-        )
+      Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = "Price Range",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+          )
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+          ) {
+            Text(
+              text =
+                "${PricingCalculator.formatCurrency(priceRange.start.toInt())} – ${PricingCalculator.formatCurrency(priceRange.endInclusive.toInt())}",
+              style = MaterialTheme.typography.labelMedium,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+          }
+        }
         RangeSlider(
           value = priceRange,
           onValueChange = { range ->

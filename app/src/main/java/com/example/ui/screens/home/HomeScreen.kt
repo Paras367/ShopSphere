@@ -1,6 +1,7 @@
 package com.example.ui.screens.home
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,9 +29,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.ShoppingCart
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Card
@@ -52,6 +57,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -59,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.model.Product
 import com.example.model.ProductCategory
 import com.example.model.ProductSectionTag
@@ -66,7 +73,7 @@ import com.example.model.PromoBanner
 import com.example.ui.components.LocationPickerSheet
 import com.example.ui.components.ProductGridCard
 import com.example.ui.components.ShopSphereLogo
-import com.example.ui.components.categoryVisuals
+import com.example.ui.components.categoryImageRes
 import com.example.viewmodel.HomeUiState
 import kotlinx.coroutines.delay
 
@@ -96,14 +103,14 @@ fun HomeScreen(
 
   LazyColumn(
     modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
-    contentPadding = PaddingValues(bottom = 24.dp),
+    contentPadding = PaddingValues(bottom = 28.dp),
   ) {
-    // Header: Brand logo, location selector, cart icon with badge, and search bar
+    // Editorial Header
     item {
       Surface(
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        shape = RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp),
+        shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
       ) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
           Row(
@@ -115,16 +122,18 @@ fun HomeScreen(
 
             Row(
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(4.dp),
+              horizontalArrangement = Arrangement.spacedBy(2.dp),
             ) {
               Surface(
                 shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.surfaceVariant,
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
                 modifier =
-                  Modifier.clickable { showLocationSheet = true }.testTag("location_selector"),
+                  Modifier.clip(RoundedCornerShape(50))
+                    .clickable { showLocationSheet = true }
+                    .testTag("location_selector"),
               ) {
                 Row(
-                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
@@ -132,11 +141,14 @@ fun HomeScreen(
                     imageVector = Icons.Rounded.LocationOn,
                     contentDescription = "Delivery location",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(15.dp),
                   )
                   Text(
-                    text = uiState.selectedLocation.ifBlank { "Select City" },
+                    text =
+                      (uiState.selectedLocation.ifBlank { "Select City" })
+                        .substringBefore(" "),
                     style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -145,7 +157,7 @@ fun HomeScreen(
                     imageVector = Icons.Rounded.KeyboardArrowDown,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(15.dp),
                   )
                 }
               }
@@ -178,35 +190,56 @@ fun HomeScreen(
 
           Spacer(modifier = Modifier.height(14.dp))
 
-          // Search Bar
+          // Floating Search Bar
           Surface(
             modifier =
               Modifier.fillMaxWidth()
-                .height(50.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .height(52.dp)
+                .clip(RoundedCornerShape(16.dp))
                 .clickable(onClick = onOpenSearch)
                 .testTag("home_search_bar"),
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.background,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.85f)),
           ) {
             Row(
               modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-              Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = "Search",
-                tint = MaterialTheme.colorScheme.primary,
-              )
-              Text(
-                text = "Search products, brands, categories…",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-              )
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1f),
+              ) {
+                Icon(
+                  imageVector = Icons.Rounded.Search,
+                  contentDescription = "Search",
+                  tint = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.size(21.dp),
+                )
+                Text(
+                  text = "Search audio, fashion, sneakers, books…",
+                  style = MaterialTheme.typography.bodyMedium,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis,
+                )
+              }
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+                modifier = Modifier.size(34.dp),
+              ) {
+                Box(contentAlignment = Alignment.Center) {
+                  Icon(
+                    imageVector = Icons.Rounded.Tune,
+                    contentDescription = "Search filters",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(17.dp),
+                  )
+                }
+              }
             }
           }
         }
@@ -222,21 +255,28 @@ fun HomeScreen(
       )
     }
 
-    // Shop by Category
+    // Value Assurance Strip
+    item {
+      Spacer(modifier = Modifier.height(16.dp))
+      AssuranceStrip(modifier = Modifier.padding(horizontal = 16.dp))
+    }
+
+    // Shop by Category (Photographic Studio Tiles)
     item {
       Spacer(modifier = Modifier.height(22.dp))
       SectionHeader(
         title = "Shop by Category",
-        actionLabel = "All Items",
+        subtitle = "Curated across 8 signature departments",
+        actionLabel = "Explore all",
         onAction = { onOpenSection(ProductSectionTag.TRENDING) },
       )
-      Spacer(modifier = Modifier.height(10.dp))
+      Spacer(modifier = Modifier.height(12.dp))
       LazyRow(
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
       ) {
         items(uiState.categories, key = { it.name }) { category ->
-          CategoryTile(category = category, onClick = { onOpenCategory(category) })
+          CategoryPhotoTile(category = category, onClick = { onOpenCategory(category) })
         }
       }
     }
@@ -245,6 +285,7 @@ fun HomeScreen(
     item {
       ProductCarouselSection(
         title = "Trending Now",
+        subtitle = "Most-saved picks this week",
         products = uiState.trendingProducts,
         wishlistIds = uiState.wishlistIds,
         onSeeAll = { onOpenSection(ProductSectionTag.TRENDING) },
@@ -258,6 +299,7 @@ fun HomeScreen(
     item {
       ProductCarouselSection(
         title = "Best Sellers",
+        subtitle = "Top-rated favorites loved by shoppers",
         products = uiState.bestSellers,
         wishlistIds = uiState.wishlistIds,
         onSeeAll = { onOpenSection(ProductSectionTag.BEST_SELLER) },
@@ -271,6 +313,7 @@ fun HomeScreen(
     item {
       ProductCarouselSection(
         title = "Special Discounts",
+        subtitle = "Limited-time seasonal savings up to 36% off",
         products = uiState.specialDiscounts,
         wishlistIds = uiState.wishlistIds,
         onSeeAll = { onOpenSection(ProductSectionTag.SPECIAL_DISCOUNT) },
@@ -284,6 +327,7 @@ fun HomeScreen(
     item {
       ProductCarouselSection(
         title = "Recommended for You",
+        subtitle = "Handpicked essentials matching your style",
         products = uiState.recommendedProducts,
         wishlistIds = uiState.wishlistIds,
         onSeeAll = { onOpenSection(ProductSectionTag.RECOMMENDED) },
@@ -293,11 +337,12 @@ fun HomeScreen(
       )
     }
 
-    // Recently Viewed Products (auto-populated as user browses)
+    // Recently Viewed Products
     if (uiState.recentlyViewed.isNotEmpty()) {
       item {
         ProductCarouselSection(
           title = "Recently Viewed",
+          subtitle = "Pick up right where you left off",
           products = uiState.recentlyViewed,
           wishlistIds = uiState.wishlistIds,
           onSeeAll = null,
@@ -311,6 +356,59 @@ fun HomeScreen(
 }
 
 @Composable
+private fun AssuranceStrip(modifier: Modifier = Modifier) {
+  Surface(
+    modifier = modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 12.dp),
+      horizontalArrangement = Arrangement.SpaceEvenly,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      AssuranceItem(icon = Icons.Rounded.LocalShipping, label = "Free Delivery")
+      Box(
+        modifier =
+          Modifier.width(1.dp)
+            .height(22.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+      )
+      AssuranceItem(icon = Icons.Rounded.WorkspacePremium, label = "Curated Quality")
+      Box(
+        modifier =
+          Modifier.width(1.dp)
+            .height(22.dp)
+            .background(MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+      )
+      AssuranceItem(icon = Icons.Rounded.VerifiedUser, label = "Easy Returns")
+    }
+  }
+}
+
+@Composable
+private fun AssuranceItem(icon: ImageVector, label: String) {
+  Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(5.dp),
+  ) {
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = MaterialTheme.colorScheme.primary,
+      modifier = Modifier.size(16.dp),
+    )
+    Text(
+      text = label,
+      style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.SemiBold,
+      color = MaterialTheme.colorScheme.onSurface,
+    )
+  }
+}
+
+@Composable
 private fun PromoBannerCarousel(
   banners: List<PromoBanner>,
   onBannerClick: (PromoBanner) -> Unit,
@@ -320,7 +418,7 @@ private fun PromoBannerCarousel(
 
   LaunchedEffect(pagerState.pageCount) {
     while (true) {
-      delay(4200)
+      delay(4500)
       val next = (pagerState.currentPage + 1) % pagerState.pageCount
       pagerState.animateScrollToPage(next)
     }
@@ -337,11 +435,12 @@ private fun PromoBannerCarousel(
       Card(
         modifier =
           Modifier.fillMaxWidth()
-            .aspectRatio(16f / 8.5f)
+            .aspectRatio(16f / 8.8f)
             .clickable { onBannerClick(banner) }
             .testTag("promo_banner_${banner.id}"),
-        shape = RoundedCornerShape(22.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 3.dp),
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
       ) {
         Box(modifier = Modifier.fillMaxSize()) {
           Image(
@@ -357,15 +456,15 @@ private fun PromoBannerCarousel(
                   Brush.horizontalGradient(
                     colors =
                       listOf(
-                        Color(0xD90B1B3B),
-                        Color(0x880B1B3B),
-                        Color.Transparent,
+                        Color(0xE80B1B3B),
+                        Color(0xA80B1B3B),
+                        Color(0x180B1B3B),
                       )
                   )
                 )
           )
           Column(
-            modifier = Modifier.align(Alignment.CenterStart).fillMaxWidth(0.72f).padding(18.dp),
+            modifier = Modifier.align(Alignment.CenterStart).fillMaxWidth(0.76f).padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
           ) {
             Surface(
@@ -375,6 +474,7 @@ private fun PromoBannerCarousel(
               Text(
                 text = banner.badge,
                 style = MaterialTheme.typography.labelSmall,
+                letterSpacing = 0.8.sp,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -383,7 +483,7 @@ private fun PromoBannerCarousel(
             Text(
               text = banner.title,
               style = MaterialTheme.typography.titleLarge,
-              fontWeight = FontWeight.Bold,
+              fontWeight = FontWeight.ExtraBold,
               color = Color.White,
               maxLines = 2,
               overflow = TextOverflow.Ellipsis,
@@ -395,6 +495,30 @@ private fun PromoBannerCarousel(
               maxLines = 2,
               overflow = TextOverflow.Ellipsis,
             )
+            Spacer(modifier = Modifier.height(2.dp))
+            Surface(
+              shape = RoundedCornerShape(50),
+              color = Color.White.copy(alpha = 0.94f),
+            ) {
+              Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                Text(
+                  text = "Shop Collection",
+                  style = MaterialTheme.typography.labelSmall,
+                  fontWeight = FontWeight.Bold,
+                  color = Color(0xFF0B1B3B),
+                )
+                Icon(
+                  imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                  contentDescription = null,
+                  tint = Color(0xFF0B1B3B),
+                  modifier = Modifier.size(13.dp),
+                )
+              }
+            }
           }
         }
       }
@@ -412,12 +536,11 @@ private fun PromoBannerCarousel(
               else MaterialTheme.colorScheme.outline,
             label = "dot_color",
           )
+        val dotWidth by
+          animateDpAsState(targetValue = if (selected) 22.dp else 6.dp, label = "dot_width")
         Box(
           modifier =
-            Modifier.height(6.dp)
-              .width(if (selected) 20.dp else 6.dp)
-              .clip(CircleShape)
-              .background(color)
+            Modifier.height(6.dp).width(dotWidth).clip(CircleShape).background(color)
         )
       }
     }
@@ -425,15 +548,14 @@ private fun PromoBannerCarousel(
 }
 
 @Composable
-private fun CategoryTile(
+private fun CategoryPhotoTile(
   category: ProductCategory,
   onClick: () -> Unit,
 ) {
-  val (tint, icon) = categoryVisuals(category)
   Column(
     modifier =
-      Modifier.width(84.dp)
-        .clip(RoundedCornerShape(16.dp))
+      Modifier.width(86.dp)
+        .clip(RoundedCornerShape(18.dp))
         .clickable(onClick = onClick)
         .padding(vertical = 4.dp)
         .testTag("category_tile_${category.name}"),
@@ -442,26 +564,21 @@ private fun CategoryTile(
     Surface(
       shape = RoundedCornerShape(18.dp),
       color = MaterialTheme.colorScheme.surface,
-      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)),
-      shadowElevation = 1.dp,
-      modifier = Modifier.size(64.dp),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+      modifier = Modifier.size(72.dp),
     ) {
-      Box(
-        modifier = Modifier.fillMaxSize().background(tint.copy(alpha = 0.1f)),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          imageVector = icon,
-          contentDescription = category.displayName,
-          tint = tint,
-          modifier = Modifier.size(28.dp),
-        )
-      }
+      Image(
+        painter = painterResource(id = categoryImageRes(category)),
+        contentDescription = category.displayName,
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(18.dp)),
+      )
     }
-    Spacer(modifier = Modifier.height(6.dp))
+    Spacer(modifier = Modifier.height(7.dp))
     Text(
       text = category.displayName,
       style = MaterialTheme.typography.labelSmall,
+      fontWeight = FontWeight.SemiBold,
       color = MaterialTheme.colorScheme.onBackground,
       textAlign = TextAlign.Center,
       maxLines = 2,
@@ -473,6 +590,7 @@ private fun CategoryTile(
 @Composable
 private fun SectionHeader(
   title: String,
+  subtitle: String? = null,
   actionLabel: String? = null,
   onAction: (() -> Unit)? = null,
 ) {
@@ -481,15 +599,32 @@ private fun SectionHeader(
     horizontalArrangement = Arrangement.SpaceBetween,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text(
-      text = title,
-      style = MaterialTheme.typography.titleLarge,
-      color = MaterialTheme.colorScheme.onBackground,
-    )
+    Column(modifier = Modifier.weight(1f)) {
+      Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = (-0.3).sp,
+        color = MaterialTheme.colorScheme.onBackground,
+      )
+      if (!subtitle.isNullOrBlank()) {
+        Text(
+          text = subtitle,
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+    }
     if (actionLabel != null && onAction != null) {
       TextButton(onClick = onAction) {
-        Text(text = actionLabel, style = MaterialTheme.typography.labelLarge)
-        Spacer(modifier = Modifier.width(4.dp))
+        Text(
+          text = actionLabel,
+          style = MaterialTheme.typography.labelLarge,
+          fontWeight = FontWeight.SemiBold,
+        )
+        Spacer(modifier = Modifier.width(3.dp))
         Icon(
           imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
           contentDescription = null,
@@ -503,6 +638,7 @@ private fun SectionHeader(
 @Composable
 private fun ProductCarouselSection(
   title: String,
+  subtitle: String,
   products: List<Product>,
   wishlistIds: Set<String>,
   onSeeAll: (() -> Unit)?,
@@ -511,13 +647,14 @@ private fun ProductCarouselSection(
   onAddToCart: (Product) -> Unit,
 ) {
   if (products.isEmpty()) return
-  Column(modifier = Modifier.padding(top = 20.dp)) {
+  Column(modifier = Modifier.padding(top = 24.dp)) {
     SectionHeader(
       title = title,
+      subtitle = subtitle,
       actionLabel = if (onSeeAll != null) "See all" else null,
       onAction = onSeeAll,
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(10.dp))
     LazyRow(
       contentPadding = PaddingValues(horizontal = 16.dp),
       horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -529,7 +666,7 @@ private fun ProductCarouselSection(
           onClick = { onOpenProduct(product.id) },
           onToggleWishlist = { onToggleWishlist(product.id) },
           onAddToCart = { onAddToCart(product) },
-          modifier = Modifier.width(178.dp),
+          modifier = Modifier.width(182.dp),
         )
       }
     }
