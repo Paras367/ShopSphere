@@ -1,5 +1,6 @@
 package com.example.ui.screens.auth
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -69,7 +70,7 @@ fun AuthGateScreen(
       Surface(
         shape = RoundedCornerShape(24.dp),
         color = Color.White,
-        shadowElevation = 8.dp,
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.4f)),
         modifier = Modifier.padding(bottom = 20.dp),
       ) {
         Box(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
@@ -97,7 +98,7 @@ fun AuthGateScreen(
       Surface(
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 6.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
         modifier = Modifier.fillMaxWidth(),
       ) {
         Column(

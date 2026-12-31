@@ -78,7 +78,7 @@ fun ShopSphereNavHost(
   val credentialManager = remember(context) { CredentialManager.create(context) }
 
   var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
-  var isCheckingSession by remember { mutableStateOf(currentUser == null) }
+  var isCheckingSession by remember { mutableStateOf(false) }
   var authError by remember { mutableStateOf<String?>(null) }
 
   DisposableEffect(Unit) {
@@ -89,19 +89,22 @@ fun ShopSphereNavHost(
 
   LaunchedEffect(Unit) {
     if (currentUser == null) {
-      attemptAutoSignIn(
-        context = context,
-        credentialManager = credentialManager,
-        onAuthSuccess = {
-          currentUser = Firebase.auth.currentUser
-          authError = null
-          isCheckingSession = false
-        },
-        onUnauthenticated = { isCheckingSession = false },
-        scope = scope,
-      )
-    } else {
-      isCheckingSession = false
+      // Wait for the initial frame to commit so SurfaceSyncGroup never times out behind
+      // Credential Manager IPC or Google Play Services warm-up.
+      androidx.compose.runtime.withFrameNanos { }
+      kotlinx.coroutines.delay(150L)
+      if (Firebase.auth.currentUser == null) {
+        attemptAutoSignIn(
+          context = context,
+          credentialManager = credentialManager,
+          onAuthSuccess = {
+            currentUser = Firebase.auth.currentUser
+            authError = null
+          },
+          onUnauthenticated = {},
+          scope = scope,
+        )
+      }
     }
   }
 

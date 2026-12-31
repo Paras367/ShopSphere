@@ -14,19 +14,24 @@ import com.example.repository.WishlistRepository
 import com.google.firebase.firestore.FirebaseFirestore
 
 class AppContainer(context: Context) {
-  private val database: ShopSphereDatabase = ShopSphereDatabase.getInstance(context)
-  private val firestore: FirebaseFirestore =
-    FirebaseFirestore.getInstance(
-      context.applicationContext.getString(R.string.firestore_database_id)
-    )
+  private val appContext: Context = context.applicationContext
 
-  val preferences: ShopSpherePreferences = ShopSpherePreferences(context)
-  val productRepository: ProductRepository = ProductRepository(database.recentlyViewedDao())
-  val cartRepository: CartRepository = CartRepository(firestore, productRepository)
-  val wishlistRepository: WishlistRepository = WishlistRepository(firestore, productRepository)
-  val searchRepository: SearchRepository = SearchRepository(database.searchDao())
-  val authRepository: AuthRepository = FirebaseUserRepository(firestore)
-  val orderRepository: OrderRepository = OrderRepository(firestore)
+  private val database: ShopSphereDatabase by lazy { ShopSphereDatabase.getInstance(appContext) }
+  private val firestore: FirebaseFirestore by lazy {
+    FirebaseFirestore.getInstance(appContext.getString(R.string.firestore_database_id))
+  }
+
+  val preferences: ShopSpherePreferences by lazy { ShopSpherePreferences(appContext) }
+  val productRepository: ProductRepository by lazy {
+    ProductRepository(database.recentlyViewedDao())
+  }
+  val cartRepository: CartRepository by lazy { CartRepository(firestore, productRepository) }
+  val wishlistRepository: WishlistRepository by lazy {
+    WishlistRepository(firestore, productRepository)
+  }
+  val searchRepository: SearchRepository by lazy { SearchRepository(database.searchDao()) }
+  val authRepository: AuthRepository by lazy { FirebaseUserRepository(firestore) }
+  val orderRepository: OrderRepository by lazy { OrderRepository(firestore) }
 }
 
 class ShopSphereApp : Application() {
