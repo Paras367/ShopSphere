@@ -1,0 +1,6 @@
+{
+  "name": "ShopSphere",
+  "description": "ShopSphere - Native Kotlin and Jetpack Compose e-commerce Android application with Room, DataStore, Coil, and Material 3.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
