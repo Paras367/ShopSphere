@@ -469,8 +469,22 @@ fun EditProfileScreen(
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth(),
       )
+      if (formState.errorMessage != null) {
+        Surface(
+          shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.errorContainer,
+        ) {
+          Text(
+            text = formState.errorMessage,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+          )
+        }
+      }
       Button(
         onClick = { onSave(name, phone) },
+        enabled = !formState.isLoading,
         shape = RoundedCornerShape(14.dp),
         modifier = Modifier.fillMaxWidth().height(50.dp),
       ) {
@@ -901,7 +915,7 @@ fun HelpSupportScreen(onBack: () -> Unit) {
       "How do demo payments work?" to
         "All checkout options (COD, UPI Demo, Card Demo) simulate order placement locally without processing real payments.",
       "Do my cart and wishlist persist?" to
-        "Yes! Cart items, wishlist favorites, saved addresses, and order history are persisted locally in Room Database.",
+        "Yes! Your profile, cart items, wishlist favorites, saved addresses, and order history are securely synced to Cloud Firestore under your Google account.",
       "How is delivery fee calculated?" to
         "Orders of ₹999 or above qualify for free standard delivery; orders below ₹999 include a ₹79 delivery fee.",
     )
@@ -974,12 +988,12 @@ fun AboutScreen(onBack: () -> Unit) {
           ShopSphereLogo()
           Text("Version 1.0.0", style = MaterialTheme.typography.labelLarge)
           Text(
-            "ShopSphere is a native Android e-commerce application built with Kotlin, Jetpack Compose, Material 3, MVVM architecture, Navigation Compose, Room Database, DataStore, and Coil.",
+            "ShopSphere is a native Android e-commerce application built with Kotlin, Jetpack Compose, Material 3, MVVM architecture, Navigation Compose, Firebase Authentication (Google Sign-In), Cloud Firestore, Room Database, DataStore, and Coil.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
           Text(
-            "Note: Authentication, payments, and order tracking run in local demo mode and do not process real transactions.",
+            "Note: Checkout payments and order tracking are simulated in demo mode and do not process real transactions.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
           )

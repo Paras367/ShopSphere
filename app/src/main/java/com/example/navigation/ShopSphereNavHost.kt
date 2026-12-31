@@ -13,11 +13,17 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.credentials.CredentialManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -29,12 +35,11 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.AppContainer
+import com.example.auth.attemptAutoSignIn
+import com.example.auth.signOutGoogle
 import com.example.ui.components.BottomNavTab
 import com.example.ui.components.ShopSphereBottomBar
-import com.example.ui.screens.auth.ForgotPasswordScreen
-import com.example.ui.screens.auth.LoginScreen
-import com.example.ui.screens.auth.SignUpScreen
-import com.example.ui.screens.auth.WelcomeScreen
+import com.example.ui.screens.auth.AuthGateScreen
 import com.example.ui.screens.cart.CartScreen
 import com.example.ui.screens.catalog.ProductListingScreen
 import com.example.ui.screens.checkout.CheckoutScreen
@@ -59,25 +64,107 @@ import com.example.viewmodel.ProfileOrdersViewModel
 import com.example.viewmodel.SearchViewModel
 import com.example.viewmodel.ShopSphereViewModelFactory
 import com.example.viewmodel.WishlistViewModel
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.auth
 import kotlinx.coroutines.launch
 
 @Composable
 fun ShopSphereNavHost(
   container: AppContainer,
+) {
+  val context = LocalContext.current
+  val scope = rememberCoroutineScope()
+  val credentialManager = remember(context) { CredentialManager.create(context) }
+
+  var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+  var isCheckingSession by remember { mutableStateOf(currentUser == null) }
+  var authError by remember { mutableStateOf<String?>(null) }
+
+  DisposableEffect(Unit) {
+    val listener = FirebaseAuth.AuthStateListener { auth -> currentUser = auth.currentUser }
+    Firebase.auth.addAuthStateListener(listener)
+    onDispose { Firebase.auth.removeAuthStateListener(listener) }
+  }
+
+  LaunchedEffect(Unit) {
+    if (currentUser == null) {
+      attemptAutoSignIn(
+        context = context,
+        credentialManager = credentialManager,
+        onAuthSuccess = {
+          currentUser = Firebase.auth.currentUser
+          authError = null
+          isCheckingSession = false
+        },
+        onUnauthenticated = { isCheckingSession = false },
+        scope = scope,
+      )
+    } else {
+      isCheckingSession = false
+    }
+  }
+
+  val signedInUser = currentUser
+  if (signedInUser == null) {
+    Scaffold(
+      modifier = Modifier.fillMaxSize(),
+      contentWindowInsets = WindowInsets.safeDrawing,
+    ) { innerPadding ->
+      AuthGateScreen(
+        isCheckingSession = isCheckingSession,
+        errorMessage = authError,
+        onAuthSuccess = {
+          authError = null
+          currentUser = Firebase.auth.currentUser
+        },
+        onAuthError = { msg -> authError = msg },
+        modifier = Modifier.padding(innerPadding),
+      )
+    }
+  } else {
+    val uid = signedInUser.uid
+    key(uid) {
+      AuthenticatedShopSphereApp(
+        container = container,
+        currentUserId = uid,
+        credentialManager = credentialManager,
+        onSignedOut = {
+          authError = null
+          isCheckingSession = false
+          currentUser = Firebase.auth.currentUser
+        },
+      )
+    }
+  }
+}
+
+@Composable
+private fun AuthenticatedShopSphereApp(
+  container: AppContainer,
+  currentUserId: String,
+  credentialManager: CredentialManager,
+  onSignedOut: () -> Unit,
   navController: NavHostController = rememberNavController(),
 ) {
   val factory = remember(container) { ShopSphereViewModelFactory(container) }
   val backStackEntry by navController.currentBackStackEntryAsState()
   val currentRoute = backStackEntry?.destination?.route
 
-  val homeViewModel: HomeViewModel = viewModel(factory = factory)
+  val homeViewModel: HomeViewModel = viewModel(key = "home_$currentUserId", factory = factory)
   val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
 
-  val authViewModel: AuthViewModel = viewModel(factory = factory)
+  val authViewModel: AuthViewModel = viewModel(key = "auth_$currentUserId", factory = factory)
   val authFormState by authViewModel.formState.collectAsStateWithLifecycle()
 
-  val checkoutViewModel: CheckoutViewModel = viewModel(factory = factory)
-  val profileOrdersViewModel: ProfileOrdersViewModel = viewModel(factory = factory)
+  val checkoutViewModel: CheckoutViewModel =
+    viewModel(key = "checkout_$currentUserId", factory = factory)
+  val profileOrdersViewModel: ProfileOrdersViewModel =
+    viewModel(key = "profile_$currentUserId", factory = factory)
+
+  LaunchedEffect(currentUserId) {
+    profileOrdersViewModel.bootstrapUserData()
+  }
 
   val snackbarHostState = remember { SnackbarHostState() }
   val scope = rememberCoroutineScope()
@@ -178,7 +265,8 @@ fun ShopSphereNavHost(
               },
             ),
         ) { entry ->
-          val catalogViewModel: CatalogViewModel = viewModel(factory = factory)
+          val catalogViewModel: CatalogViewModel =
+            viewModel(key = "catalog_$currentUserId", factory = factory)
           val categoryArg = entry.arguments?.getString("category")
           val sectionArg = entry.arguments?.getString("section")
           LaunchedEffect(categoryArg, sectionArg) {
@@ -207,7 +295,8 @@ fun ShopSphereNavHost(
         }
 
         composable(ShopSphereRoutes.SEARCH) {
-          val searchViewModel: SearchViewModel = viewModel(factory = factory)
+          val searchViewModel: SearchViewModel =
+            viewModel(key = "search_$currentUserId", factory = factory)
           val searchState by searchViewModel.uiState.collectAsStateWithLifecycle()
           SearchScreen(
             uiState = searchState,
@@ -232,7 +321,8 @@ fun ShopSphereNavHost(
           route = ShopSphereRoutes.PRODUCT_DETAIL,
           arguments = listOf(navArgument("productId") { type = NavType.StringType }),
         ) { entry ->
-          val detailViewModel: ProductDetailViewModel = viewModel(factory = factory)
+          val detailViewModel: ProductDetailViewModel =
+            viewModel(key = "detail_$currentUserId", factory = factory)
           val productId = entry.arguments?.getString("productId").orEmpty()
           LaunchedEffect(productId) { detailViewModel.loadProduct(productId) }
           val detailState by detailViewModel.uiState.collectAsStateWithLifecycle()
@@ -268,7 +358,8 @@ fun ShopSphereNavHost(
         }
 
         composable(ShopSphereRoutes.CART) {
-          val cartViewModel: CartViewModel = viewModel(factory = factory)
+          val cartViewModel: CartViewModel =
+            viewModel(key = "cart_$currentUserId", factory = factory)
           val cartState by cartViewModel.uiState.collectAsStateWithLifecycle()
           CartScreen(
             uiState = cartState,
@@ -290,7 +381,8 @@ fun ShopSphereNavHost(
         }
 
         composable(ShopSphereRoutes.WISHLIST) {
-          val wishlistViewModel: WishlistViewModel = viewModel(factory = factory)
+          val wishlistViewModel: WishlistViewModel =
+            viewModel(key = "wishlist_$currentUserId", factory = factory)
           val wishlistState by wishlistViewModel.uiState.collectAsStateWithLifecycle()
           WishlistScreen(
             uiState = wishlistState,
@@ -310,6 +402,11 @@ fun ShopSphereNavHost(
 
         composable(ShopSphereRoutes.CHECKOUT) {
           val checkoutState by checkoutViewModel.uiState.collectAsStateWithLifecycle()
+          LaunchedEffect(checkoutState.errorMessage) {
+            checkoutState.errorMessage?.let { msg ->
+              snackbarHostState.showSnackbar(msg)
+            }
+          }
           CheckoutScreen(
             uiState = checkoutState,
             onBack = { navController.popBackStack() },
@@ -336,10 +433,7 @@ fun ShopSphereNavHost(
           val profileState by profileOrdersViewModel.uiState.collectAsStateWithLifecycle()
           ProfileScreen(
             uiState = profileState,
-            onOpenLogin = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.WELCOME)
-            },
+            onOpenLogin = {},
             onOpenEditProfile = {
               authViewModel.clearMessages()
               navController.navigate(ShopSphereRoutes.EDIT_PROFILE)
@@ -352,76 +446,12 @@ fun ShopSphereNavHost(
             onOpenHelpSupport = { navController.navigate(ShopSphereRoutes.HELP_SUPPORT) },
             onOpenAbout = { navController.navigate(ShopSphereRoutes.ABOUT) },
             onLogout = {
-              authViewModel.logout {
-                scope.launch { snackbarHostState.showSnackbar("Signed out of demo account") }
-              }
+              signOutGoogle(
+                credentialManager = credentialManager,
+                scope = scope,
+                onSignOutComplete = onSignedOut,
+              )
             },
-          )
-        }
-
-        composable(ShopSphereRoutes.WELCOME) {
-          WelcomeScreen(
-            onSignInClick = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.LOGIN)
-            },
-            onSignUpClick = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.SIGN_UP)
-            },
-            onContinueGuest = {
-              authViewModel.continueAsGuest { navController.popBackStack() }
-            },
-          )
-        }
-
-        composable(ShopSphereRoutes.LOGIN) {
-          LoginScreen(
-            formState = authFormState,
-            onBack = { navController.popBackStack() },
-            onLogin = { email, password ->
-              authViewModel.login(email, password) {
-                navController.navigate(ShopSphereRoutes.PROFILE) {
-                  popUpTo(ShopSphereRoutes.HOME)
-                  launchSingleTop = true
-                }
-              }
-            },
-            onNavigateSignUp = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.SIGN_UP)
-            },
-            onNavigateForgotPassword = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.FORGOT_PASSWORD)
-            },
-          )
-        }
-
-        composable(ShopSphereRoutes.SIGN_UP) {
-          SignUpScreen(
-            formState = authFormState,
-            onBack = { navController.popBackStack() },
-            onSignUp = { name, email, password, confirm ->
-              authViewModel.signUp(name, email, password, confirm) {
-                navController.navigate(ShopSphereRoutes.PROFILE) {
-                  popUpTo(ShopSphereRoutes.HOME)
-                  launchSingleTop = true
-                }
-              }
-            },
-            onNavigateLogin = {
-              authViewModel.clearMessages()
-              navController.navigate(ShopSphereRoutes.LOGIN)
-            },
-          )
-        }
-
-        composable(ShopSphereRoutes.FORGOT_PASSWORD) {
-          ForgotPasswordScreen(
-            formState = authFormState,
-            onBack = { navController.popBackStack() },
-            onSubmitReset = authViewModel::requestPasswordReset,
           )
         }
 

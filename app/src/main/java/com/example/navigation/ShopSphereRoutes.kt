@@ -5,11 +5,6 @@ import com.example.model.ProductCategory
 import com.example.model.ProductSectionTag
 
 object ShopSphereRoutes {
-  const val WELCOME = "welcome"
-  const val LOGIN = "login"
-  const val SIGN_UP = "signup"
-  const val FORGOT_PASSWORD = "forgot_password"
-
   const val HOME = "home"
   const val CATALOG = "catalog?category={category}&section={section}"
   const val SEARCH = "search"

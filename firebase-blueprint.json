@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile stored in Firestore under /users/{userId}. Clients must submit FieldValue.serverTimestamp() for createdAt and updatedAt.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "User display name (1-100 chars)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User email address (3-150 chars)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Contact phone number (0-30 chars)."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "Optional profile avatar URL (0-500 chars)."
+        },
+        "memberSince": {
+          "type": "string",
+          "description": "Human-readable membership label (1-50 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "email",
+        "phone",
+        "memberSince",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartItem": {
+      "title": "CartItem",
+      "description": "Persisted shopping cart line item under /users/{userId}/cartItems/{cartKey}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product identifier (1-80 chars)."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Item quantity (1-99)."
+        },
+        "selectedColor": {
+          "type": "string",
+          "description": "Selected product color variant (0-60 chars)."
+        },
+        "selectedSize": {
+          "type": "string",
+          "description": "Selected product size variant (0-40 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "quantity",
+        "selectedColor",
+        "selectedSize",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WishlistItem": {
+      "title": "WishlistItem",
+      "description": "Saved favorite product reference under /users/{userId}/wishlist/{productId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "productId": {
+          "type": "string",
+          "description": "Catalog product identifier (1-80 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "productId",
+        "createdAt"
+      ]
+    },
+    "Address": {
+      "title": "Address",
+      "description": "Saved delivery address under /users/{userId}/addresses/{addressId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Recipient full name (1-100 chars)."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Recipient phone number (1-30 chars)."
+        },
+        "street": {
+          "type": "string",
+          "description": "Street address line (1-200 chars)."
+        },
+        "city": {
+          "type": "string",
+          "description": "City name (1-80 chars)."
+        },
+        "state": {
+          "type": "string",
+          "description": "State or region name (1-80 chars)."
+        },
+        "postalCode": {
+          "type": "string",
+          "description": "Postal or PIN code (1-20 chars)."
+        },
+        "label": {
+          "type": "string",
+          "description": "Address label such as Home or Work (1-40 chars)."
+        },
+        "defaultAddress": {
+          "type": "boolean",
+          "description": "Whether this is the default shipping address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "phone",
+        "street",
+        "city",
+        "state",
+        "postalCode",
+        "label",
+        "defaultAddress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Immutable demo order record under /users/{userId}/orders/{orderId}.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "formattedDate": {
+          "type": "string",
+          "description": "Formatted display date for the order (1-60 chars)."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded native list (1-50) of ordered product item maps."
+        },
+        "addressSummary": {
+          "type": "string",
+          "description": "Formatted delivery address snapshot (1-400 chars)."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "CASH_ON_DELIVERY",
+            "UPI_DEMO",
+            "CARD_DEMO"
+          ],
+          "description": "Selected demo payment method."
+        },
+        "subtotal": {
+          "type": "integer",
+          "description": "Original subtotal before discounts."
+        },
+        "discount": {
+          "type": "integer",
+          "description": "Total discount savings."
+        },
+        "deliveryCharge": {
+          "type": "integer",
+          "description": "Shipping fee applied."
+        },
+        "totalAmount": {
+          "type": "integer",
+          "description": "Final order amount."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "PLACED",
+            "CONFIRMED",
+            "PACKED",
+            "SHIPPED",
+            "DELIVERED"
+          ],
+          "description": "Current order lifecycle status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "formattedDate",
+        "items",
+        "addressSummary",
+        "paymentMethod",
+        "subtotal",
+        "discount",
+        "deliveryCharge",
+        "totalAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Owner-only user profile document containing personal account details."
+    },
+    "/users/{userId}/cartItems/{cartKey}": {
+      "schema": {
+        "$ref": "#/entities/CartItem"
+      },
+      "description": "Owner-only shopping cart line items synced across sessions."
+    },
+    "/users/{userId}/wishlist/{productId}": {
+      "schema": {
+        "$ref": "#/entities/WishlistItem"
+      },
+      "description": "Owner-only wishlist items keyed by catalog product ID."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": {
+        "$ref": "#/entities/Address"
+      },
+      "description": "Owner-only saved delivery addresses."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": {
+        "$ref": "#/entities/Order"
+      },
+      "description": "Owner-only immutable demo order records and summaries."
+    }
+  }
+}

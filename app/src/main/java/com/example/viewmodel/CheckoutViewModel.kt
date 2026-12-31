@@ -3,6 +3,8 @@ package com.example.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.ShopSpherePreferences
+import com.example.data.remote.extractFirestoreRootError
+import com.example.data.remote.isPureCancellation
 import com.example.domain.PricingCalculator
 import com.example.model.Address
 import com.example.model.CartItem
@@ -14,6 +16,7 @@ import com.example.repository.OrderRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -36,6 +39,7 @@ data class CheckoutUiState(
   val cardLastFourDemo: String = "4242",
   val isPlacingOrder: Boolean = false,
   val placedOrder: Order? = null,
+  val errorMessage: String? = null,
 ) {
   val selectedAddress: Address?
     get() =
@@ -56,20 +60,30 @@ class CheckoutViewModel(
   private val upiState = MutableStateFlow("aarav@demo-upi")
   private val placingState = MutableStateFlow(false)
   private val placedOrderState = MutableStateFlow<Order?>(null)
+  private val errorState = MutableStateFlow<String?>(null)
 
   val uiState: StateFlow<CheckoutUiState> =
     combine(
         stepState,
-        cartRepository.observeCartItems(),
-        orderRepository.observeAddresses(),
+        cartRepository.observeCartItems().catch { error ->
+          if (isPureCancellation(error)) throw error
+          errorState.value = extractFirestoreRootError(error).localizedMessage ?: "Failed to load cart"
+          emit(emptyList())
+        },
+        orderRepository.observeAddresses().catch { error ->
+          if (isPureCancellation(error)) throw error
+          errorState.value =
+            extractFirestoreRootError(error).localizedMessage ?: "Failed to load addresses"
+          emit(emptyList())
+        },
         selectedAddressIdState,
         selectedPaymentState,
         preferences.preferredPaymentMethod,
         upiState,
         placingState,
         placedOrderState,
+        errorState,
       ) { values ->
-        @Suppress("UNCHECKED_CAST")
         val step = values[0] as CheckoutStep
         @Suppress("UNCHECKED_CAST")
         val cart = values[1] as List<CartItem>
@@ -81,6 +95,7 @@ class CheckoutViewModel(
         val upi = values[6] as String
         val placing = values[7] as Boolean
         val order = values[8] as Order?
+        val err = values[9] as String?
 
         CheckoutUiState(
           currentStep = step,
@@ -92,6 +107,7 @@ class CheckoutViewModel(
           upiHandleDemo = upi,
           isPlacingOrder = placing,
           placedOrder = order,
+          errorMessage = err,
         )
       }
       .stateIn(
@@ -104,6 +120,7 @@ class CheckoutViewModel(
     stepState.value = CheckoutStep.DELIVERY_ADDRESS
     placingState.value = false
     placedOrderState.value = null
+    errorState.value = null
   }
 
   fun selectAddress(addressId: String) {
@@ -120,6 +137,7 @@ class CheckoutViewModel(
     label: String,
   ) {
     viewModelScope.launch {
+      errorState.value = null
       val id = "addr_${System.currentTimeMillis()}"
       val address =
         Address(
@@ -128,13 +146,17 @@ class CheckoutViewModel(
           phone = phone.trim(),
           street = street.trim(),
           city = city.trim(),
-          state = state.trim(),
+          state = state.trim().ifBlank { "Karnataka" },
           postalCode = postalCode.trim(),
-          label = label.ifBlank { "Home" },
+          label = label.trim().ifBlank { "Home" },
           isDefault = true,
         )
-      orderRepository.saveAddress(address)
-      selectedAddressIdState.value = id
+      orderRepository
+        .saveAddress(address)
+        .onSuccess { selectedAddressIdState.value = id }
+        .onFailure { err ->
+          errorState.value = err.localizedMessage ?: "Failed to save delivery address"
+        }
     }
   }
 
@@ -147,6 +169,7 @@ class CheckoutViewModel(
   }
 
   fun goToStep(step: CheckoutStep) {
+    errorState.value = null
     stepState.value = step
   }
 
@@ -157,17 +180,26 @@ class CheckoutViewModel(
 
     viewModelScope.launch {
       placingState.value = true
-      val createdOrder =
-        orderRepository.placeOrder(
+      errorState.value = null
+      orderRepository
+        .placeOrder(
           cartItems = current.cartItems,
           summary = current.summary,
           address = address,
           paymentMethod = current.selectedPaymentMethod,
         )
-      cartRepository.clearCart()
-      placedOrderState.value = createdOrder
-      placingState.value = false
-      stepState.value = CheckoutStep.CONFIRMATION
+        .fold(
+          onSuccess = { createdOrder ->
+            cartRepository.clearCart()
+            placedOrderState.value = createdOrder
+            placingState.value = false
+            stepState.value = CheckoutStep.CONFIRMATION
+          },
+          onFailure = { err ->
+            placingState.value = false
+            errorState.value = err.localizedMessage ?: "Could not place order. Please try again."
+          },
+        )
     }
   }
 }

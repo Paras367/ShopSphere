@@ -13,6 +13,7 @@ import com.example.repository.WishlistRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -44,7 +45,10 @@ class SearchViewModel(
         categoryState,
         submittedState,
         searchRepository.observeRecentSearches(),
-        wishlistRepository.observeWishlistIds(),
+        wishlistRepository.observeWishlistIds().catch { error ->
+          if (com.example.data.remote.isPureCancellation(error)) throw error
+          emit(emptySet())
+        },
       ) { query, category, hasSubmitted, recents, wishlistIds ->
         val suggestions = searchRepository.getSuggestions(query)
         val showResults = hasSubmitted || query.isNotBlank() || category != null

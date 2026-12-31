@@ -3,6 +3,7 @@ package com.example.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.ShopSpherePreferences
+import com.example.data.remote.isPureCancellation
 import com.example.model.Product
 import com.example.model.ProductCategory
 import com.example.model.ProductSectionTag
@@ -12,6 +13,7 @@ import com.example.repository.ProductRepository
 import com.example.repository.WishlistRepository
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -41,8 +43,14 @@ class HomeViewModel(
     combine(
         preferences.selectedLocation,
         productRepository.observeRecentlyViewed(),
-        wishlistRepository.observeWishlistIds(),
-        cartRepository.observeTotalItemCount(),
+        wishlistRepository.observeWishlistIds().catch { error ->
+          if (isPureCancellation(error)) throw error
+          emit(emptySet())
+        },
+        cartRepository.observeTotalItemCount().catch { error ->
+          if (isPureCancellation(error)) throw error
+          emit(0)
+        },
       ) { location, recentlyViewed, wishlistIds, cartCount ->
         HomeUiState(
           selectedLocation = location,

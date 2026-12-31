@@ -13,6 +13,7 @@ import com.example.repository.WishlistRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,7 +46,10 @@ class CatalogViewModel(
         sortState,
         gridViewState,
         queryState,
-        wishlistRepository.observeWishlistIds(),
+        wishlistRepository.observeWishlistIds().catch { error ->
+          if (com.example.data.remote.isPureCancellation(error)) throw error
+          emit(emptySet())
+        },
       ) { filter, sort, isGrid, query, wishlistIds ->
         val items = productRepository.filterAndSortProducts(query, filter, sort)
         val filterCount =
