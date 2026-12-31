@@ -1,5 +1,7 @@
 package com.example.repository
 
+import com.example.data.local.CartDao
+import com.example.data.local.CartItemEntity
 import com.example.data.remote.CartItemDoc
 import com.example.data.remote.OperationType
 import com.example.data.remote.handleFirestoreError
@@ -24,13 +26,10 @@ import kotlinx.coroutines.tasks.await
 class CartRepository(
   private val db: FirebaseFirestore,
   private val productRepository: ProductRepository,
+  private val cartDao: CartDao,
 ) {
 
   private val auth = Firebase.auth
-
-  private fun requireUserId(): String =
-    auth.currentUser?.uid
-      ?: throw IllegalStateException("User must be signed in with Google before accessing cart.")
 
   private fun cartCollection(uid: String) =
     db.collection("users").document(uid).collection("cartItems")
@@ -38,7 +37,20 @@ class CartRepository(
   fun observeCartItems(): Flow<List<CartItem>> = flow {
     val uid = auth.currentUser?.uid
     if (uid.isNullOrBlank()) {
-      emit(emptyList())
+      emitAll(
+        cartDao.observeCartItems().map { entities ->
+          entities.mapNotNull { entity ->
+            val product = productRepository.getProductById(entity.productId) ?: return@mapNotNull null
+            CartItem(
+              cartKey = entity.cartKey,
+              product = product,
+              quantity = entity.quantity.coerceIn(1, 99),
+              selectedColor = entity.selectedColor,
+              selectedSize = entity.selectedSize,
+            )
+          }
+        }
+      )
       return@flow
     }
     val path = "users/$uid/cartItems"
@@ -89,17 +101,39 @@ class CartRepository(
     selectedSize: String = product.availableSizes.firstOrNull().orEmpty(),
   ): Result<Unit> {
     if (!product.inStock) return Result.success(Unit)
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/cartItems"
+    val safeColor = selectedColor.trim().take(60)
+    val safeSize = selectedSize.trim().take(40)
+    val key = buildCartKey(product.id, safeColor, safeSize)
+    val maxQty = product.stockCount.coerceIn(1, 99)
+
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        val existing = cartDao.getCartItem(key)
+        val updatedQty = ((existing?.quantity ?: 0) + quantity).coerceIn(1, maxQty)
+        cartDao.upsertCartItem(
+          CartItemEntity(
+            cartKey = key,
+            productId = product.id,
+            quantity = updatedQty,
+            selectedColor = safeColor,
+            selectedSize = safeSize,
+            addedAtMillis = existing?.addedAtMillis ?: System.currentTimeMillis(),
+          )
+        )
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/cartItems/$key"
     return try {
-      val uid = requireUserId()
-      val safeColor = selectedColor.trim().take(60)
-      val safeSize = selectedSize.trim().take(40)
-      val key = buildCartKey(product.id, safeColor, safeSize)
       val docRef = cartCollection(uid).document(key)
       docPath = docRef.path
-
       val existing = docRef.get().await()
-      val maxQty = product.stockCount.coerceIn(1, 99)
       if (existing.exists()) {
         val currentQty = (existing.getLong("quantity") ?: 0L).toInt()
         val updatedQty = (currentQty + quantity).coerceIn(1, maxQty)
@@ -137,9 +171,23 @@ class CartRepository(
     if (newQuantity <= 0) {
       return removeFromCart(cartKey)
     }
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/cartItems/$cartKey"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        val existing = cartDao.getCartItem(cartKey) ?: return Result.success(Unit)
+        val maxStock =
+          (productRepository.getProductById(existing.productId)?.stockCount ?: 20).coerceIn(1, 99)
+        cartDao.upsertCartItem(existing.copy(quantity = newQuantity.coerceIn(1, maxStock)))
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/cartItems/$cartKey"
     return try {
-      val uid = requireUserId()
       val docRef = cartCollection(uid).document(cartKey)
       docPath = docRef.path
       val existing = docRef.get().await()
@@ -164,9 +212,20 @@ class CartRepository(
   }
 
   suspend fun removeFromCart(cartKey: String): Result<Unit> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/cartItems/$cartKey"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        cartDao.deleteCartItem(cartKey)
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/cartItems/$cartKey"
     return try {
-      val uid = requireUserId()
       val docRef = cartCollection(uid).document(cartKey)
       docPath = docRef.path
       docRef.delete().await()
@@ -180,9 +239,20 @@ class CartRepository(
   }
 
   suspend fun clearCart(): Result<Unit> {
-    val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/cartItems"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        cartDao.clearCart()
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    val path = "users/$uid/cartItems"
     return try {
-      val uid = requireUserId()
       val snapshot = cartCollection(uid).get().await()
       if (!snapshot.isEmpty) {
         val batch = db.batch()

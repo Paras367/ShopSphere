@@ -1,10 +1,15 @@
-# ShopSphere
+# ShopSphere (v1.1.2)
 
-**ShopSphere** is a modern, native Android e-commerce application built with **Kotlin**, **Jetpack Compose**, and **Material Design 3**. It features a clean Deep Navy & Electric Blue editorial design system, **100% locally bundled product and banner imagery** (zero external image URLs), full **MVVM** architecture, **Firebase Authentication (Google Sign-In)**, and **Cloud Firestore** real-time persistence.
+**Made by [Paras Dhiman](https://github.com/Paras367)** • **Repository:** [github.com/Paras367/ShopSphere](https://github.com/Paras367/ShopSphere)
+
+**ShopSphere** is a modern, native Android **demo storefront** built **just for Kotlin development learning** using **Kotlin**, **Jetpack Compose**, and **Material Design 3**. It features an animated Deep Navy & Electric Blue launch screen, an editorial shopping UI, **100% locally bundled product and banner imagery** (zero external image URLs), full **MVVM** architecture, **Room Database** guest demo persistence, and optional **Firebase Authentication (Google Sign-In)** + **Cloud Firestore** sync.
 
 ---
 
 ## Key Features
+
+- **Animated Launch Screen**
+  - Deep Navy & Electric Blue splash UI with rotating orbital rings, animated brand mark reveal, progress shimmer track, version badge (`1.1.2`), and creator credit.
 
 - **Home Discovery Hub**
   - Editorial brand header, delivery location picker bottom sheet, floating search bar, and animated cart badge.
@@ -29,8 +34,9 @@
   - Demo payment interface (**Cash on Delivery**, **UPI Demo**, **Card Demo**) clearly labeled as simulated—no real charges or credentials are collected.
   - Unique order ID generation, order history list, and step-by-step order tracking timeline.
 - **Account & Cloud Sync**
-  - Google Sign-In via Jetpack **Credential Manager** paired with **Firebase Authentication**.
-  - User profile, saved addresses, cart items, wishlist favorites, and placed orders synced securely per user in **Cloud Firestore**.
+  - Opens directly into the full shopping experience in **Guest Demo Mode**—no login required on startup.
+  - Cart items, wishlist favorites, saved addresses, and demo orders persist locally on-device via **Room Database**.
+  - Optional **Sign In / Login** screen accessible from the **Profile** tab demonstrates Google Sign-In (Jetpack **Credential Manager** + **Firebase Authentication**) with **Cloud Firestore** sync.
   - Profile screen with avatar hero header, quick stats (`Orders`, `Wishlist`, `In Cart`), payment preferences, notifications toggle, Help & Support FAQs, and About screen.
 - **100% Local Visual Assets**
   - All promotional banners and product category studio photos are stored directly in `app/src/main/res/drawable/` and loaded offline with **Coil 2**.
@@ -134,3 +140,13 @@ FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
 ```
 
 > **Note:** Checkout payment methods (Cash on Delivery, UPI Demo, and Card Demo) are simulated for demonstration purposes only. No real payments are processed and no financial credentials are collected.
+
+---
+
+## About & Author
+
+- **Version:** `1.1.2`
+- **Made by:** **Paras Dhiman**
+- **GitHub Profile:** https://github.com/Paras367
+- **Repository:** https://github.com/Paras367/ShopSphere
+- **Purpose:** This is a **Demo StoreFront** built by Paras Dhiman purely for **Kotlin development learning**.

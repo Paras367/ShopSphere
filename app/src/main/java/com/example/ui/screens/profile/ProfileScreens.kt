@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,8 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.HelpOutline
@@ -26,6 +30,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -33,9 +38,12 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material.icons.rounded.ReceiptLong
+import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -63,8 +71,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.domain.PricingCalculator
 import com.example.model.Address
@@ -80,6 +90,11 @@ import com.example.ui.theme.EmeraldContainer
 import com.example.ui.theme.EmeraldSuccess
 import com.example.viewmodel.AuthFormState
 import com.example.viewmodel.ProfileOrdersUiState
+
+private const val APP_VERSION = "1.1.2"
+private const val CREATOR_NAME = "Paras Dhiman"
+private const val GITHUB_PROFILE_URL = "https://github.com/Paras367"
+private const val GITHUB_REPO_URL = "https://github.com/Paras367/ShopSphere"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -98,6 +113,7 @@ fun ProfileScreen(
   modifier: Modifier = Modifier,
 ) {
   var showPaymentSheet by remember { mutableStateOf(false) }
+  val uriHandler = LocalUriHandler.current
 
   if (showPaymentSheet) {
     ModalBottomSheet(onDismissRequest = { showPaymentSheet = false }) {
@@ -215,16 +231,6 @@ fun ProfileScreen(
               }
             }
 
-            if (uiState.user == null) {
-              Spacer(modifier = Modifier.height(14.dp))
-              Button(
-                onClick = onOpenLogin,
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("profile_signin_btn"),
-              ) {
-                Text("Sign In / Create Account", fontWeight = FontWeight.Bold)
-              }
-            } else {
               Spacer(modifier = Modifier.height(16.dp))
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -245,6 +251,16 @@ fun ProfileScreen(
                   value = uiState.cartCount.toString(),
                   modifier = Modifier.weight(1f),
                 )
+              }
+
+            if (uiState.user == null) {
+              Spacer(modifier = Modifier.height(14.dp))
+              Button(
+                onClick = onOpenLogin,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().height(48.dp).testTag("profile_signin_btn"),
+              ) {
+                Text("Sign In / Login (Optional Demo)", fontWeight = FontWeight.Bold)
               }
             }
           }
@@ -343,7 +359,7 @@ fun ProfileScreen(
             ProfileMenuRow(
               icon = Icons.Rounded.Info,
               title = "About ShopSphere",
-              subtitle = "Version 1.0 • Native Jetpack Compose",
+              subtitle = "Version $APP_VERSION • Made by $CREATOR_NAME",
               onClick = onOpenAbout,
               testTag = "profile_about_row",
             )
@@ -366,6 +382,59 @@ fun ProfileScreen(
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text("Log Out", color = DiscountCoral, fontWeight = FontWeight.SemiBold)
+          }
+        }
+      }
+
+      // Compact Creator Footer
+      item {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          Text(
+            text = "ShopSphere v$APP_VERSION  •  Made by $CREATOR_NAME",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Surface(
+            onClick = {
+              try {
+                uriHandler.openUri(GITHUB_PROFILE_URL)
+              } catch (_: Exception) {
+                // Ignore if no browser is available
+              }
+            },
+            shape = RoundedCornerShape(999.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+            modifier = Modifier.testTag("profile_github_link"),
+          ) {
+            Row(
+              modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Code,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = "GitHub • @Paras367",
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+              )
+              Icon(
+                imageVector = Icons.Rounded.OpenInNew,
+                contentDescription = "Open GitHub profile",
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(14.dp),
+              )
+            }
           }
         }
       }
@@ -942,7 +1011,7 @@ fun HelpSupportScreen(onBack: () -> Unit) {
       "How do demo payments work?" to
         "All checkout options (COD, UPI Demo, Card Demo) simulate order placement locally without processing real payments.",
       "Do my cart and wishlist persist?" to
-        "Yes! Your profile, cart items, wishlist favorites, saved addresses, and order history are securely synced to Cloud Firestore under your Google account.",
+        "Yes! In guest demo mode, your cart, wishlist, saved addresses, and demo orders persist locally on your device. If you sign in with Google from Profile, they sync with Cloud Firestore.",
       "How is delivery fee calculated?" to
         "Orders of ₹999 or above qualify for free standard delivery; orders below ₹999 include a ₹79 delivery fee.",
     )
@@ -985,9 +1054,33 @@ fun HelpSupportScreen(onBack: () -> Unit) {
   }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun AboutScreen(onBack: () -> Unit) {
+  val uriHandler = LocalUriHandler.current
+  val openExternalLink: (String) -> Unit = { url ->
+    try {
+      uriHandler.openUri(url)
+    } catch (_: Exception) {
+      // Ignore if no browser is available on the device
+    }
+  }
+  val techStack =
+    remember {
+      listOf(
+        "Kotlin",
+        "Jetpack Compose",
+        "Material 3",
+        "MVVM",
+        "Navigation Compose",
+        "Room Database",
+        "DataStore",
+        "Coil 2",
+        "Firebase Auth",
+        "Cloud Firestore",
+      )
+    }
+
   Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
     TopAppBar(
       title = { Text("About ShopSphere") },
@@ -1000,32 +1093,235 @@ fun AboutScreen(onBack: () -> Unit) {
     )
 
     Column(
-      modifier = Modifier.fillMaxWidth().padding(20.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+      modifier =
+        Modifier.fillMaxSize()
+          .verticalScroll(rememberScrollState())
+          .padding(horizontal = 16.dp, vertical = 16.dp),
+      verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+      // Brand & Version Hero Card
+      Card(
+        shape = RoundedCornerShape(22.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(20.dp),
+          horizontalAlignment = Alignment.CenterHorizontally,
+          verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          ShopSphereLogo()
+          Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+          ) {
+            Text(
+              text = "Version $APP_VERSION",
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.padding(horizontal = 14.dp, vertical = 5.dp),
+            )
+          }
+          Text(
+            text = "Made by $CREATOR_NAME",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+          )
+          Text(
+            text = "A native Android e-commerce demo storefront crafted with Kotlin and Jetpack Compose.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+          )
+        }
+      }
+
+      // Demo Storefront & Kotlin Learning Notice
+      Card(
+        shape = RoundedCornerShape(20.dp),
+        colors =
+          CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+          ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+      ) {
+        Column(
+          modifier = Modifier.fillMaxWidth().padding(18.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            Surface(
+              shape = CircleShape,
+              color = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(36.dp),
+            ) {
+              Box(contentAlignment = Alignment.Center) {
+                Icon(
+                  imageVector = Icons.Rounded.School,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.onPrimary,
+                  modifier = Modifier.size(20.dp),
+                )
+              }
+            }
+            Text(
+              text = "Demo Storefront & Learning Project",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface,
+            )
+          }
+
+          Text(
+            text =
+              "This is just a Demo StoreFront built by $CREATOR_NAME and is created purely for Kotlin development learning.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+          )
+
+          Text(
+            text =
+              "Checkout payments, order placement, and tracking are simulated in demo mode. No real transactions or payment credentials are processed.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+
+      // GitHub & Repository Links
+      Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
+      ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+          Text(
+            text = "Creator & Source Code",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 6.dp),
+          )
+          AboutLinkRow(
+            icon = Icons.Rounded.Person,
+            title = "Made by $CREATOR_NAME",
+            subtitle = GITHUB_PROFILE_URL,
+            onClick = { openExternalLink(GITHUB_PROFILE_URL) },
+            testTag = "about_github_profile_link",
+          )
+          HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+          AboutLinkRow(
+            icon = Icons.Rounded.Storefront,
+            title = "ShopSphere Repository",
+            subtitle = GITHUB_REPO_URL,
+            onClick = { openExternalLink(GITHUB_REPO_URL) },
+            testTag = "about_github_repo_link",
+          )
+        }
+      }
+
+      // Tech Stack Chips
       Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.65f)),
       ) {
         Column(
-          modifier = Modifier.fillMaxWidth().padding(20.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+          modifier = Modifier.fillMaxWidth().padding(18.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-          ShopSphereLogo()
-          Text("Version 1.0.0", style = MaterialTheme.typography.labelLarge)
-          Text(
-            "ShopSphere is a native Android e-commerce application built with Kotlin, Jetpack Compose, Material 3, MVVM architecture, Navigation Compose, Firebase Authentication (Google Sign-In), Cloud Firestore, Room Database, DataStore, and Coil.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-          Text(
-            "Note: Checkout payments and order tracking are simulated in demo mode and do not process real transactions.",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
-          )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            Icon(
+              imageVector = Icons.Rounded.Code,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(20.dp),
+            )
+            Text(
+              text = "Built With",
+              style = MaterialTheme.typography.titleSmall,
+              fontWeight = FontWeight.Bold,
+            )
+          }
+          FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+          ) {
+            techStack.forEach { tech ->
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.background,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+              ) {
+                Text(
+                  text = tech,
+                  style = MaterialTheme.typography.labelMedium,
+                  color = MaterialTheme.colorScheme.onSurface,
+                  modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                )
+              }
+            }
+          }
         }
       }
+
+      Spacer(modifier = Modifier.height(8.dp))
     }
   }
 }
+
+@Composable
+private fun AboutLinkRow(
+  icon: ImageVector,
+  title: String,
+  subtitle: String,
+  onClick: () -> Unit,
+  testTag: String,
+) {
+  Row(
+    modifier =
+      Modifier.fillMaxWidth()
+        .clickable(onClick = onClick)
+        .padding(horizontal = 16.dp, vertical = 14.dp)
+        .testTag(testTag),
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    Surface(
+      shape = RoundedCornerShape(12.dp),
+      color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+      modifier = Modifier.size(40.dp),
+    ) {
+      Box(contentAlignment = Alignment.Center) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+    }
+    Column(modifier = Modifier.weight(1f)) {
+      Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+      Text(
+        subtitle,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+      )
+    }
+    Icon(
+      imageVector = Icons.Rounded.OpenInNew,
+      contentDescription = "Open link",
+      tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      modifier = Modifier.size(18.dp),
+    )
+  }
+}
+

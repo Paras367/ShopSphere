@@ -7,15 +7,18 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
@@ -54,29 +57,31 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import com.example.domain.PricingCalculator
 import com.example.ui.theme.AmberRating
-import com.example.ui.theme.DeepNavy
 import com.example.ui.theme.DiscountCoral
 import com.example.ui.theme.DiscountCoralSoft
 import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.NavySurface
+import com.example.ui.theme.ElectricBlueDark
 
 @Composable
-fun ShopSphereLogo(modifier: Modifier = Modifier) {
+fun ShopSphereLogo(
+  modifier: Modifier = Modifier,
+  lightText: Boolean = false,
+) {
   Row(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
@@ -84,47 +89,50 @@ fun ShopSphereLogo(modifier: Modifier = Modifier) {
   ) {
     Box(
       modifier =
-        Modifier.size(36.dp)
-          .clip(RoundedCornerShape(11.dp))
-          .background(
-            Brush.linearGradient(
-              colors = listOf(DeepNavy, NavySurface, ElectricBlue.copy(alpha = 0.85f))
-            )
+        Modifier.size(38.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .border(
+            width = 1.dp,
+            color =
+              if (lightText) Color.White.copy(alpha = 0.45f)
+              else MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+            shape = RoundedCornerShape(12.dp),
           ),
       contentAlignment = Alignment.Center,
     ) {
-      Canvas(modifier = Modifier.size(22.dp)) {
-        val center = Offset(size.width / 2f, size.height / 2f)
-        drawCircle(
-          color = Color.White.copy(alpha = 0.92f),
-          radius = size.minDimension * 0.36f,
-          center = center,
-          style = Stroke(width = 2.2.dp.toPx()),
+      Image(
+        painter = painterResource(id = R.drawable.shopsphere_icon_fg_1795888051296),
+        contentDescription = "ShopSphere logo",
+        contentScale = ContentScale.Crop,
+        modifier = Modifier.fillMaxSize(),
+      )
+    }
+    Column(verticalArrangement = Arrangement.spacedBy((-2).dp)) {
+      Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(
+          text = "Shop",
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.ExtraBold,
+          letterSpacing = (-0.5).sp,
+          color = if (lightText) Color.White else MaterialTheme.colorScheme.onSurface,
         )
-        drawArc(
-          color = Color(0xFF7CA4FF),
-          startAngle = -40f,
-          sweepAngle = 215f,
-          useCenter = false,
-          style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round),
+        Text(
+          text = "Sphere",
+          style = MaterialTheme.typography.titleLarge,
+          fontWeight = FontWeight.ExtraBold,
+          letterSpacing = (-0.5).sp,
+          color = if (lightText) ElectricBlueDark else ElectricBlue,
         )
       }
-    }
-    Column(verticalArrangement = Arrangement.spacedBy((-1).dp)) {
-      Text(
-        text = "ShopSphere",
-        style = MaterialTheme.typography.titleLarge,
-        fontWeight = FontWeight.ExtraBold,
-        letterSpacing = (-0.4).sp,
-        color = MaterialTheme.colorScheme.onSurface,
-      )
       Text(
         text = "CURATED LIVING",
         style = MaterialTheme.typography.labelSmall,
         fontSize = 9.sp,
-        letterSpacing = 1.4.sp,
+        letterSpacing = 1.3.sp,
         fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary,
+        color =
+          if (lightText) Color.White.copy(alpha = 0.72f)
+          else MaterialTheme.colorScheme.onSurfaceVariant,
       )
     }
   }
@@ -304,14 +312,30 @@ fun ShopSphereBottomBar(
   wishlistCount: Int,
   onNavigateTab: (BottomNavTab) -> Unit,
 ) {
-  Surface(
-    color = MaterialTheme.colorScheme.surface,
-    tonalElevation = 1.dp,
+  val dark = isSystemInDarkTheme()
+  val barBrush =
+    if (dark) {
+      Brush.verticalGradient(
+        colors = listOf(Color(0xE813203B), Color(0xF50B1428)),
+      )
+    } else {
+      Brush.verticalGradient(
+        colors = listOf(Color(0xEBF7FAFF), Color(0xF5FFFFFF)),
+      )
+    }
+  Box(
+    modifier =
+      Modifier.fillMaxWidth()
+        .background(barBrush)
   ) {
     Column {
-      HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.55f))
+      HorizontalDivider(
+        color =
+          if (dark) Color.White.copy(alpha = 0.14f)
+          else ElectricBlue.copy(alpha = 0.16f)
+      )
       NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         windowInsets = WindowInsets.navigationBars,
       ) {

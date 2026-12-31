@@ -25,13 +25,17 @@ class AppContainer(context: Context) {
   val productRepository: ProductRepository by lazy {
     ProductRepository(database.recentlyViewedDao())
   }
-  val cartRepository: CartRepository by lazy { CartRepository(firestore, productRepository) }
+  val cartRepository: CartRepository by lazy {
+    CartRepository(firestore, productRepository, database.cartDao())
+  }
   val wishlistRepository: WishlistRepository by lazy {
-    WishlistRepository(firestore, productRepository)
+    WishlistRepository(firestore, productRepository, database.wishlistDao())
   }
   val searchRepository: SearchRepository by lazy { SearchRepository(database.searchDao()) }
   val authRepository: AuthRepository by lazy { FirebaseUserRepository(firestore) }
-  val orderRepository: OrderRepository by lazy { OrderRepository(firestore) }
+  val orderRepository: OrderRepository by lazy {
+    OrderRepository(firestore, database.orderDao(), database.addressDao())
+  }
 }
 
 class ShopSphereApp : Application() {

@@ -1,5 +1,7 @@
 package com.example.ui.screens.catalog
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -55,6 +57,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,10 +72,13 @@ import com.example.model.Product
 import com.example.model.ProductCategory
 import com.example.model.ProductFilter
 import com.example.model.SortOption
+import com.example.ui.components.CatalogSkeletonView
 import com.example.ui.components.EmptyStateView
 import com.example.ui.components.ProductGridCard
 import com.example.ui.components.ProductListCard
+import com.example.ui.components.storefrontAmbientBrush
 import com.example.viewmodel.CatalogUiState
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -93,6 +99,13 @@ fun ProductListingScreen(
 ) {
   var showSortMenu by remember { mutableStateOf(false) }
   var showFilterSheet by remember { mutableStateOf(false) }
+  var isTransitionLoading by remember { mutableStateOf(false) }
+
+  LaunchedEffect(uiState.filter.category, uiState.sortOption) {
+    isTransitionLoading = true
+    delay(320)
+    isTransitionLoading = false
+  }
 
   if (showFilterSheet) {
     ProductFilterSheet(
@@ -110,7 +123,7 @@ fun ProductListingScreen(
     )
   }
 
-  Column(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+  Column(modifier = modifier.fillMaxSize().background(storefrontAmbientBrush())) {
     TopAppBar(
       title = {
         Text(
@@ -264,47 +277,59 @@ fun ProductListingScreen(
       }
     }
 
-    if (uiState.products.isEmpty()) {
-      EmptyStateView(
-        icon = Icons.Rounded.SearchOff,
-        title = "No matching products",
-        subtitle = "Try adjusting your price range, brand, or rating filters.",
-        actionLabel = "Reset Filters",
-        onAction = onClearFilters,
-        modifier = Modifier.weight(1f),
-      )
-    } else if (uiState.isGridView) {
-      LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 168.dp),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.weight(1f).testTag("catalog_grid"),
-      ) {
-        items(uiState.products, key = { it.id }) { product ->
-          ProductGridCard(
-            product = product,
-            isWishlisted = product.id in uiState.wishlistIds,
-            onClick = { onOpenProduct(product.id) },
-            onToggleWishlist = { onToggleWishlist(product.id) },
-            onAddToCart = { onAddToCart(product) },
-          )
+    Crossfade(
+      targetState = isTransitionLoading,
+      animationSpec = tween(220),
+      label = "catalog_skeleton_fade",
+      modifier = Modifier.weight(1f),
+    ) { loading ->
+      if (loading) {
+        CatalogSkeletonView(
+          isGrid = uiState.isGridView,
+          modifier = Modifier.fillMaxSize(),
+        )
+      } else if (uiState.products.isEmpty()) {
+        EmptyStateView(
+          icon = Icons.Rounded.SearchOff,
+          title = "No matching products",
+          subtitle = "Try adjusting your price range, brand, or rating filters.",
+          actionLabel = "Reset Filters",
+          onAction = onClearFilters,
+          modifier = Modifier.fillMaxSize(),
+        )
+      } else if (uiState.isGridView) {
+        LazyVerticalGrid(
+          columns = GridCells.Adaptive(minSize = 168.dp),
+          contentPadding = PaddingValues(16.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+          horizontalArrangement = Arrangement.spacedBy(12.dp),
+          modifier = Modifier.fillMaxSize().testTag("catalog_grid"),
+        ) {
+          items(uiState.products, key = { it.id }) { product ->
+            ProductGridCard(
+              product = product,
+              isWishlisted = product.id in uiState.wishlistIds,
+              onClick = { onOpenProduct(product.id) },
+              onToggleWishlist = { onToggleWishlist(product.id) },
+              onAddToCart = { onAddToCart(product) },
+            )
+          }
         }
-      }
-    } else {
-      LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.weight(1f).testTag("catalog_list"),
-      ) {
-        items(uiState.products, key = { it.id }) { product ->
-          ProductListCard(
-            product = product,
-            isWishlisted = product.id in uiState.wishlistIds,
-            onClick = { onOpenProduct(product.id) },
-            onToggleWishlist = { onToggleWishlist(product.id) },
-            onAddToCart = { onAddToCart(product) },
-          )
+      } else {
+        LazyColumn(
+          contentPadding = PaddingValues(16.dp),
+          verticalArrangement = Arrangement.spacedBy(12.dp),
+          modifier = Modifier.fillMaxSize().testTag("catalog_list"),
+        ) {
+          items(uiState.products, key = { it.id }) { product ->
+            ProductListCard(
+              product = product,
+              isWishlisted = product.id in uiState.wishlistIds,
+              onClick = { onOpenProduct(product.id) },
+              onToggleWishlist = { onToggleWishlist(product.id) },
+              onAddToCart = { onAddToCart(product) },
+            )
+          }
         }
       }
     }

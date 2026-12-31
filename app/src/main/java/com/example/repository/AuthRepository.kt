@@ -24,7 +24,7 @@ import kotlinx.coroutines.tasks.await
 interface AuthRepository {
   fun observeCurrentUser(): Flow<User?>
 
-  suspend fun ensureUserProfileExists(): Result<User>
+  suspend fun ensureUserProfileExists(): Result<User?>
 
   suspend fun updateProfile(name: String, phone: String): Result<User>
 }
@@ -82,12 +82,10 @@ class FirebaseUserRepository(
     )
   }
 
-  override suspend fun ensureUserProfileExists(): Result<User> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}"
+  override suspend fun ensureUserProfileExists(): Result<User?> {
+    val firebaseUser = auth.currentUser ?: return Result.success(null)
+    var docPath = "users/${firebaseUser.uid}"
     return try {
-      val firebaseUser =
-        auth.currentUser
-          ?: return Result.failure(IllegalStateException("Not signed in"))
       val uid = firebaseUser.uid
       val docRef = db.collection("users").document(uid)
       docPath = docRef.path

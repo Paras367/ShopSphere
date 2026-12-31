@@ -1,8 +1,13 @@
 package com.example.repository
 
+import com.example.data.local.AddressDao
+import com.example.data.local.AddressEntity
+import com.example.data.local.OrderDao
+import com.example.data.local.OrderEntity
 import com.example.data.remote.AddressDoc
 import com.example.data.remote.OperationType
 import com.example.data.remote.OrderDoc
+import com.example.data.remote.buildOrderTrackingSteps
 import com.example.data.remote.handleFirestoreError
 import com.example.data.remote.isPureCancellation
 import com.example.data.sample.SampleCatalogData
@@ -10,6 +15,7 @@ import com.example.model.Address
 import com.example.model.CartItem
 import com.example.model.CartSummary
 import com.example.model.Order
+import com.example.model.OrderItem
 import com.example.model.OrderStatus
 import com.example.model.PaymentMethod
 import com.google.firebase.Firebase
@@ -31,16 +37,16 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
+import org.json.JSONArray
+import org.json.JSONObject
 
 class OrderRepository(
   private val db: FirebaseFirestore,
+  private val orderDao: OrderDao,
+  private val addressDao: AddressDao,
 ) {
 
   private val auth = Firebase.auth
-
-  private fun requireUserId(): String =
-    auth.currentUser?.uid
-      ?: throw IllegalStateException("User must be signed in with Google before accessing orders.")
 
   private fun ordersCollection(uid: String) =
     db.collection("users").document(uid).collection("orders")
@@ -51,7 +57,7 @@ class OrderRepository(
   fun observeOrders(): Flow<List<Order>> = flow {
     val uid = auth.currentUser?.uid
     if (uid.isNullOrBlank()) {
-      emit(emptyList())
+      emitAll(orderDao.observeOrders().map { list -> list.map { it.toDomain() } })
       return@flow
     }
     val path = "users/$uid/orders"
@@ -83,9 +89,19 @@ class OrderRepository(
   }
 
   suspend fun getOrderById(orderId: String): Result<Order?> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/orders/$orderId"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        Result.success(orderDao.getOrderById(orderId)?.toDomain())
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/orders/$orderId"
     return try {
-      val uid = requireUserId()
       val docRef = ordersCollection(uid).document(orderId)
       docPath = docRef.path
       val snapshot = docRef.get().await()
@@ -112,28 +128,67 @@ class OrderRepository(
     if (cartItems.isEmpty()) {
       return Result.failure(IllegalArgumentException("Cart is empty"))
     }
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/orders"
-    return try {
-      val uid = requireUserId()
-      val now = System.currentTimeMillis()
-      val orderNumber = "SS-${now.toString().takeLast(5)}-${Random.nextInt(100, 999)}"
-      val formattedDate =
-        SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(now)).take(60)
-      val addressSummary =
-        "${address.fullName} • ${address.street}, ${address.city}, ${address.state} - ${address.postalCode} (${address.phone})"
-          .take(400)
+    val now = System.currentTimeMillis()
+    val orderNumber = "SS-${now.toString().takeLast(5)}-${Random.nextInt(100, 999)}"
+    val formattedDate =
+      SimpleDateFormat("dd MMM yyyy, hh:mm a", Locale.getDefault()).format(Date(now)).take(60)
+    val addressSummary =
+      "${address.fullName} • ${address.street}, ${address.city}, ${address.state} - ${address.postalCode} (${address.phone})"
+        .take(400)
 
+    val domainItems =
+      cartItems.take(50).map { cart ->
+        OrderItem(
+          productId = cart.product.id.take(80),
+          productName = cart.product.name.take(120),
+          brand = cart.product.brand.take(60),
+          imageUrl = cart.product.imageUrl.take(500),
+          unitPrice = cart.product.currentPrice.coerceAtLeast(0),
+          quantity = cart.quantity.coerceIn(1, 99),
+          selectedColor = cart.selectedColor.take(60),
+          selectedSize = cart.selectedSize.take(40),
+        )
+      }
+
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        val entity =
+          OrderEntity(
+            orderId = orderNumber,
+            createdAtMillis = now,
+            formattedDate = formattedDate,
+            itemsJson = encodeOrderItems(domainItems),
+            addressSummary = addressSummary,
+            paymentMethodName = paymentMethod.name,
+            subtotal = summary.subtotalOriginal.coerceIn(0, 10_000_000),
+            discount = summary.discountSavings.coerceIn(0, 10_000_000),
+            deliveryCharge = summary.deliveryCharge.coerceIn(0, 10_000),
+            totalAmount = summary.finalTotal.coerceIn(0, 10_000_000),
+            statusName = OrderStatus.CONFIRMED.name,
+          )
+        orderDao.insertOrder(entity)
+        Result.success(entity.toDomain())
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/orders/$orderNumber"
+    return try {
       val itemMaps =
-        cartItems.take(50).map { cart ->
+        domainItems.map { item ->
           mapOf(
-            "productId" to cart.product.id.take(80),
-            "productName" to cart.product.name.take(120),
-            "brand" to cart.product.brand.take(60),
-            "imageUrl" to cart.product.imageUrl.take(500),
-            "unitPrice" to cart.product.currentPrice.coerceAtLeast(0),
-            "quantity" to cart.quantity.coerceIn(1, 99),
-            "selectedColor" to cart.selectedColor.take(60),
-            "selectedSize" to cart.selectedSize.take(40),
+            "productId" to item.productId,
+            "productName" to item.productName,
+            "brand" to item.brand,
+            "imageUrl" to item.imageUrl,
+            "unitPrice" to item.unitPrice,
+            "quantity" to item.quantity,
+            "selectedColor" to item.selectedColor,
+            "selectedSize" to item.selectedSize,
           )
         }
 
@@ -178,7 +233,7 @@ class OrderRepository(
   fun observeAddresses(): Flow<List<Address>> = flow {
     val uid = auth.currentUser?.uid
     if (uid.isNullOrBlank()) {
-      emit(emptyList())
+      emitAll(addressDao.observeAddresses().map { list -> list.map { it.toDomain() } })
       return@flow
     }
     val path = "users/$uid/addresses"
@@ -213,9 +268,24 @@ class OrderRepository(
   }
 
   suspend fun ensureDefaultAddressesSeeded(): Result<Unit> {
-    val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/addresses"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        if (addressDao.getAddressCount() == 0) {
+          SampleCatalogData.defaultAddresses.forEach { addr ->
+            addressDao.upsertAddress(addr.toEntity())
+          }
+        }
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    val path = "users/$uid/addresses"
     return try {
-      val uid = requireUserId()
       val existing = addressesCollection(uid).limit(1).get().await()
       if (existing.isEmpty) {
         val batch = db.batch()
@@ -251,32 +321,57 @@ class OrderRepository(
 
   suspend fun saveAddress(address: Address): Result<Unit> {
     val safeId = sanitizeId(address.id)
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/addresses/$safeId"
+    val fullName = address.fullName.trim().take(100)
+    val phone = address.phone.trim().take(30)
+    val street = address.street.trim().take(200)
+    val city = address.city.trim().take(80)
+    val state = address.state.trim().take(80).ifBlank { "Karnataka" }
+    val postalCode = address.postalCode.trim().take(20)
+    val label = address.label.trim().take(40).ifBlank { "Home" }
+
+    require(
+      fullName.isNotEmpty() &&
+        phone.isNotEmpty() &&
+        street.isNotEmpty() &&
+        city.isNotEmpty() &&
+        postalCode.isNotEmpty()
+    ) {
+      "All required address fields must be filled"
+    }
+
+    val cleanAddress =
+      address.copy(
+        id = safeId,
+        fullName = fullName,
+        phone = phone,
+        street = street,
+        city = city,
+        state = state,
+        postalCode = postalCode,
+        label = label,
+      )
+
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        if (cleanAddress.isDefault) {
+          addressDao.clearDefaults()
+        }
+        addressDao.upsertAddress(cleanAddress.toEntity())
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/addresses/$safeId"
     return try {
-      val uid = requireUserId()
       val docRef = addressesCollection(uid).document(safeId)
       docPath = docRef.path
-
-      val fullName = address.fullName.trim().take(100)
-      val phone = address.phone.trim().take(30)
-      val street = address.street.trim().take(200)
-      val city = address.city.trim().take(80)
-      val state = address.state.trim().take(80).ifBlank { "Karnataka" }
-      val postalCode = address.postalCode.trim().take(20)
-      val label = address.label.trim().take(40).ifBlank { "Home" }
-
-      require(
-        fullName.isNotEmpty() &&
-          phone.isNotEmpty() &&
-          street.isNotEmpty() &&
-          city.isNotEmpty() &&
-          postalCode.isNotEmpty()
-      ) {
-        "All required address fields must be filled"
-      }
-
       val batch = db.batch()
-      if (address.isDefault) {
+      if (cleanAddress.isDefault) {
         val currentAddresses = addressesCollection(uid).get().await()
         currentAddresses.documents.forEach { doc ->
           if (doc.id != safeId && doc.getBoolean("defaultAddress") == true) {
@@ -300,7 +395,7 @@ class OrderRepository(
             "state" to state,
             "postalCode" to postalCode,
             "label" to label,
-            "defaultAddress" to address.isDefault,
+            "defaultAddress" to cleanAddress.isDefault,
             "updatedAt" to FieldValue.serverTimestamp(),
           ),
         )
@@ -316,7 +411,7 @@ class OrderRepository(
             "state" to state,
             "postalCode" to postalCode,
             "label" to label,
-            "defaultAddress" to address.isDefault,
+            "defaultAddress" to cleanAddress.isDefault,
             "createdAt" to FieldValue.serverTimestamp(),
             "updatedAt" to FieldValue.serverTimestamp(),
           ),
@@ -333,9 +428,21 @@ class OrderRepository(
   }
 
   suspend fun setDefaultAddress(addressId: String): Result<Unit> {
-    val path = "users/${auth.currentUser?.uid ?: "unauthenticated"}/addresses"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        addressDao.clearDefaults()
+        addressDao.markDefault(addressId)
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    val path = "users/$uid/addresses"
     return try {
-      val uid = requireUserId()
       val docs = addressesCollection(uid).get().await()
       val batch = db.batch()
       docs.documents.forEach { doc ->
@@ -361,9 +468,20 @@ class OrderRepository(
   }
 
   suspend fun deleteAddress(addressId: String): Result<Unit> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/addresses/$addressId"
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        addressDao.deleteAddress(addressId)
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/addresses/$addressId"
     return try {
-      val uid = requireUserId()
       val docRef = addressesCollection(uid).document(addressId)
       docPath = docRef.path
       docRef.delete().await()
@@ -375,6 +493,95 @@ class OrderRepository(
       Result.failure(e)
     }
   }
+
+  private fun Address.toEntity(): AddressEntity =
+    AddressEntity(
+      id = id,
+      fullName = fullName,
+      phone = phone,
+      street = street,
+      city = city,
+      state = state,
+      postalCode = postalCode,
+      label = label,
+      isDefault = isDefault,
+    )
+
+  private fun AddressEntity.toDomain(): Address =
+    Address(
+      id = id,
+      fullName = fullName,
+      phone = phone,
+      street = street,
+      city = city,
+      state = state,
+      postalCode = postalCode,
+      label = label,
+      isDefault = isDefault,
+    )
+
+  private fun OrderEntity.toDomain(): Order {
+    val parsedStatus =
+      OrderStatus.entries.firstOrNull { it.name == statusName } ?: OrderStatus.CONFIRMED
+    val parsedPayment =
+      PaymentMethod.entries.firstOrNull { it.name == paymentMethodName }
+        ?: PaymentMethod.CASH_ON_DELIVERY
+    return Order(
+      orderId = orderId,
+      createdAtMillis = createdAtMillis,
+      formattedDate = formattedDate,
+      items = decodeOrderItems(itemsJson),
+      addressSummary = addressSummary,
+      paymentMethod = parsedPayment,
+      subtotal = subtotal,
+      discount = discount,
+      deliveryCharge = deliveryCharge,
+      totalAmount = totalAmount,
+      status = parsedStatus,
+      trackingSteps = buildOrderTrackingSteps(parsedStatus, formattedDate),
+    )
+  }
+
+  private fun encodeOrderItems(items: List<OrderItem>): String {
+    val arr = JSONArray()
+    items.forEach { item ->
+      val obj = JSONObject()
+      obj.put("productId", item.productId)
+      obj.put("productName", item.productName)
+      obj.put("brand", item.brand)
+      obj.put("imageUrl", item.imageUrl)
+      obj.put("unitPrice", item.unitPrice)
+      obj.put("quantity", item.quantity)
+      obj.put("selectedColor", item.selectedColor)
+      obj.put("selectedSize", item.selectedSize)
+      arr.put(obj)
+    }
+    return arr.toString()
+  }
+
+  private fun decodeOrderItems(json: String): List<OrderItem> =
+    try {
+      val arr = JSONArray(json)
+      buildList {
+        for (i in 0 until arr.length()) {
+          val obj = arr.getJSONObject(i)
+          add(
+            OrderItem(
+              productId = obj.optString("productId"),
+              productName = obj.optString("productName"),
+              brand = obj.optString("brand"),
+              imageUrl = obj.optString("imageUrl"),
+              unitPrice = obj.optInt("unitPrice"),
+              quantity = obj.optInt("quantity", 1),
+              selectedColor = obj.optString("selectedColor"),
+              selectedSize = obj.optString("selectedSize"),
+            )
+          )
+        }
+      }
+    } catch (_: Exception) {
+      emptyList()
+    }
 
   private fun sanitizeId(raw: String): String =
     raw.replace(Regex("[^a-zA-Z0-9_\\-]"), "_").ifBlank { "addr_${System.currentTimeMillis()}" }.take(128)

@@ -1,5 +1,7 @@
 package com.example.repository
 
+import com.example.data.local.WishlistDao
+import com.example.data.local.WishlistEntity
 import com.example.data.remote.OperationType
 import com.example.data.remote.WishlistItemDoc
 import com.example.data.remote.handleFirestoreError
@@ -23,13 +25,10 @@ import kotlinx.coroutines.tasks.await
 class WishlistRepository(
   private val db: FirebaseFirestore,
   private val productRepository: ProductRepository,
+  private val wishlistDao: WishlistDao,
 ) {
 
   private val auth = Firebase.auth
-
-  private fun requireUserId(): String =
-    auth.currentUser?.uid
-      ?: throw IllegalStateException("User must be signed in with Google before accessing wishlist.")
 
   private fun wishlistCollection(uid: String) =
     db.collection("users").document(uid).collection("wishlist")
@@ -37,7 +36,7 @@ class WishlistRepository(
   fun observeWishlistIds(): Flow<Set<String>> = flow {
     val uid = auth.currentUser?.uid
     if (uid.isNullOrBlank()) {
-      emit(emptySet())
+      emitAll(wishlistDao.observeWishlist().map { list -> list.map { it.productId }.toSet() })
       return@flow
     }
     val path = "users/$uid/wishlist"
@@ -74,11 +73,31 @@ class WishlistRepository(
     }
 
   suspend fun toggleWishlist(productId: String): Result<Boolean> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/wishlist/$productId"
+    val safeId = productId.trim().take(80)
+    require(safeId.isNotEmpty()) { "Product ID must not be blank" }
+
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        val exists = wishlistDao.isWishlisted(safeId)
+        if (exists) {
+          wishlistDao.removeFromWishlist(safeId)
+          Result.success(false)
+        } else {
+          wishlistDao.addToWishlist(
+            WishlistEntity(productId = safeId, addedAtMillis = System.currentTimeMillis())
+          )
+          Result.success(true)
+        }
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/wishlist/$safeId"
     return try {
-      val uid = requireUserId()
-      val safeId = productId.trim().take(80)
-      require(safeId.isNotEmpty()) { "Product ID must not be blank" }
       val docRef = wishlistCollection(uid).document(safeId)
       docPath = docRef.path
       val existing = docRef.get().await()
@@ -106,10 +125,22 @@ class WishlistRepository(
   }
 
   suspend fun removeFromWishlist(productId: String): Result<Unit> {
-    var docPath = "users/${auth.currentUser?.uid ?: "unauthenticated"}/wishlist/$productId"
+    val safeId = productId.trim().take(80)
+    val uid = auth.currentUser?.uid
+    if (uid.isNullOrBlank()) {
+      return try {
+        wishlistDao.removeFromWishlist(safeId)
+        Result.success(Unit)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (e: Exception) {
+        Result.failure(e)
+      }
+    }
+
+    var docPath = "users/$uid/wishlist/$safeId"
     return try {
-      val uid = requireUserId()
-      val docRef = wishlistCollection(uid).document(productId.trim().take(80))
+      val docRef = wishlistCollection(uid).document(safeId)
       docPath = docRef.path
       docRef.delete().await()
       Result.success(Unit)

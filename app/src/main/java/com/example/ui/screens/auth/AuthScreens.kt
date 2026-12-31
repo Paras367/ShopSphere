@@ -14,16 +14,20 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudDone
 import androidx.compose.material.icons.rounded.LocalShipping
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +36,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.auth.GoogleSignInButton
@@ -45,6 +51,7 @@ fun AuthGateScreen(
   errorMessage: String?,
   onAuthSuccess: () -> Unit,
   onAuthError: (String) -> Unit,
+  onDismiss: (() -> Unit)? = null,
   modifier: Modifier = Modifier,
 ) {
   Box(
@@ -58,15 +65,39 @@ fun AuthGateScreen(
         ),
     contentAlignment = Alignment.Center,
   ) {
+    if (onDismiss != null) {
+      IconButton(
+        onClick = onDismiss,
+        modifier =
+          Modifier.align(Alignment.TopStart)
+            .padding(12.dp)
+            .testTag("auth_back_btn"),
+      ) {
+        Surface(
+          shape = CircleShape,
+          color = Color.White.copy(alpha = 0.16f),
+          modifier = Modifier.size(38.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+              contentDescription = "Back to ShopSphere",
+              tint = Color.White,
+            )
+          }
+        }
+      }
+    }
+
     Column(
       modifier =
         Modifier.fillMaxWidth()
           .widthIn(max = 460.dp)
           .verticalScroll(rememberScrollState())
-          .padding(24.dp),
+          .padding(horizontal = 24.dp, vertical = 32.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      Spacer(modifier = Modifier.height(24.dp))
+      Spacer(modifier = Modifier.height(20.dp))
       Surface(
         shape = RoundedCornerShape(24.dp),
         color = Color.White,
@@ -81,13 +112,14 @@ fun AuthGateScreen(
       Text(
         text = "Curated Shopping,\nElevated.",
         style = MaterialTheme.typography.displaySmall,
+        fontWeight = FontWeight.ExtraBold,
         color = Color.White,
         textAlign = TextAlign.Center,
       )
       Spacer(modifier = Modifier.height(10.dp))
       Text(
         text =
-          "Sign in with Google to sync your cart, wishlist, saved addresses, and order history across devices.",
+          "Sign in with Google to try the demo account flow or sync your cart, wishlist, and orders to the cloud.",
         style = MaterialTheme.typography.bodyLarge,
         color = Color.White.copy(alpha = 0.86f),
         textAlign = TextAlign.Center,
@@ -109,22 +141,22 @@ fun AuthGateScreen(
           AuthHighlightRow(
             icon = Icons.Rounded.ShoppingBag,
             title = "30+ Curated Essentials",
-            subtitle = "Across 8 everyday lifestyle categories",
+            subtitle = "Browse freely across all 8 categories without login",
           )
           AuthHighlightRow(
             icon = Icons.Rounded.CloudDone,
-            title = "Cloud-Synced Account",
-            subtitle = "Cart, wishlist & orders backed by Firebase Firestore",
+            title = "Optional Cloud Sync",
+            subtitle = "Guest demo data stays saved locally on this device",
           )
           AuthHighlightRow(
             icon = Icons.Rounded.LocalShipping,
             title = "Free Delivery Over ₹999",
-            subtitle = "Demo checkout with instant order tracking timeline",
+            subtitle = "Full demo checkout with instant order tracking timeline",
           )
           AuthHighlightRow(
             icon = Icons.Rounded.Security,
-            title = "Secure Google Sign-In",
-            subtitle = "Protected by per-user cloud security rules",
+            title = "Demo Sign-In Flow",
+            subtitle = "Sign in anytime with Google from your Profile tab",
           )
 
           if (errorMessage != null) {
@@ -154,8 +186,21 @@ fun AuthGateScreen(
             )
           }
 
+          if (onDismiss != null) {
+            OutlinedButton(
+              onClick = onDismiss,
+              shape = RoundedCornerShape(14.dp),
+              modifier =
+                Modifier.fillMaxWidth()
+                  .height(48.dp)
+                  .testTag("auth_continue_guest_btn"),
+            ) {
+              Text("Continue as Guest", fontWeight = FontWeight.SemiBold)
+            }
+          }
+
           Text(
-            text = "Demo checkout payments are simulated and do not process real transactions.",
+            text = "Login is optional for demonstration. Checkout payments are simulated.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -187,7 +232,7 @@ private fun AuthHighlightRow(
       }
     }
     Column {
-      Text(text = title, style = MaterialTheme.typography.titleSmall)
+      Text(text = title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
       Text(
         text = subtitle,
         style = MaterialTheme.typography.bodySmall,

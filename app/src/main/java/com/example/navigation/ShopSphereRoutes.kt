@@ -20,6 +20,7 @@ object ShopSphereRoutes {
   const val ORDER_DETAIL = "order/{orderId}"
   const val HELP_SUPPORT = "help_support"
   const val ABOUT = "about"
+  const val LOGIN = "login"
 
   fun catalog(category: ProductCategory? = null, section: ProductSectionTag? = null): String {
     val catParam = Uri.encode(category?.name.orEmpty())

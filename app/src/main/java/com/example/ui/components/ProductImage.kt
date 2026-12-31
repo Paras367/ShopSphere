@@ -64,6 +64,11 @@ fun resolveProductDrawableRes(
   return when {
     normalizedKey == "img_banner_tech" || normalizedKey == "img_cat_electronics" ->
       R.drawable.img_banner_tech_1795888052081
+    normalizedKey == "img_prod_smartwatch" -> R.drawable.img_prod_smartwatch
+    normalizedKey == "img_prod_keyboard" -> R.drawable.img_prod_keyboard
+    normalizedKey == "img_prod_speaker" -> R.drawable.img_prod_speaker
+    normalizedKey == "img_prod_perfume" -> R.drawable.img_prod_perfume
+    normalizedKey == "img_prod_backpack" -> R.drawable.img_prod_backpack
     normalizedKey == "img_banner_fashion" || normalizedKey == "img_cat_fashion" ->
       R.drawable.img_banner_fashion_1795888051733
     normalizedKey == "img_banner_home" || normalizedKey == "img_cat_home" ->
@@ -73,6 +78,11 @@ fun resolveProductDrawableRes(
     normalizedKey == "img_cat_sports" -> R.drawable.img_cat_sports
     normalizedKey == "img_cat_accessories" -> R.drawable.img_cat_accessories
     normalizedKey == "img_cat_books" -> R.drawable.img_cat_books
+    productId == "elec_02" -> R.drawable.img_prod_smartwatch
+    productId == "elec_03" -> R.drawable.img_prod_keyboard
+    productId == "elec_04" -> R.drawable.img_prod_speaker
+    productId == "beau_03" -> R.drawable.img_prod_perfume
+    productId == "acc_01" -> R.drawable.img_prod_backpack
     productId.startsWith("elec_") -> R.drawable.img_banner_tech_1795888052081
     productId.startsWith("fash_") -> R.drawable.img_banner_fashion_1795888051733
     productId.startsWith("shoe_") -> R.drawable.img_cat_shoes
