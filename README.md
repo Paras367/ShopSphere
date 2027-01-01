@@ -1,127 +1,387 @@
-# ShopSphere (v1.1.2)
+# ShopSphere — Modern Android Shopping Experience
 
-**Made by [Paras Dhiman](https://github.com/Paras367)** • **Repository:** [github.com/Paras367/ShopSphere](https://github.com/Paras367/ShopSphere)
+![ShopSphere Banner](https://capsule-render.vercel.app/api?type=rect&color=0B1220&height=190&section=header&text=ShopSphere&fontSize=58&fontColor=FFFFFF&fontAlignY=42&desc=Your%20Digital%20Shopping%20Experience&descSize=16&descAlignY=68&animation=fadeIn)
 
-**ShopSphere** is a modern, native Android **demo storefront** built **just for Kotlin development learning** using **Kotlin**, **Jetpack Compose**, and **Material Design 3**. It features an animated Deep Navy & Electric Blue launch screen, an editorial shopping UI, **100% locally bundled product and banner imagery** (zero external image URLs), full **MVVM** architecture, **Room Database** guest demo persistence, and optional **Firebase Authentication (Google Sign-In)** + **Cloud Firestore** sync.
+<p align="center">
+<strong>DISCOVER. EXPLORE. SHOP.</strong>
+<br/>
+A modern Android storefront engineered with Kotlin and Jetpack Compose.
+</p>
 
----
+![Version](https://img.shields.io/badge/Version-1.1.2-2563EB?style=for-the-badge)
+![Android](https://img.shields.io/badge/Platform-Android-3DDC84?style=for-the-badge&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Language-Kotlin-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
+![Compose](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=for-the-badge)
+![MVVM](https://img.shields.io/badge/Architecture-MVVM-0EA5E9?style=for-the-badge)
 
-## Key Features
+**Repository:** [Paras367/ShopSphere](https://github.com/Paras367/ShopSphere)  
+**Developer:** [Paras Dhiman (CyberVex)](https://github.com/Paras367)
 
-- **Animated Launch Screen**
-  - Deep Navy & Electric Blue splash UI with rotating orbital rings, animated brand mark reveal, progress shimmer track, version badge (`1.1.2`), and creator credit.
-
-- **Home Discovery Hub**
-  - Editorial brand header, delivery location picker bottom sheet, floating search bar, and animated cart badge.
-  - Auto-advancing promotional banner carousel with smooth pill indicators and direct category CTAs.
-  - Value assurance strip (Free Delivery, Curated Quality, Easy Returns).
-  - Photo-backed **Shop by Category** tiles across all 8 departments (`Electronics`, `Fashion`, `Shoes`, `Beauty`, `Home & Kitchen`, `Sports`, `Accessories`, `Books`).
-  - Curated horizontal carousels for **Trending Now**, **Best Sellers**, **Special Discounts**, **Recommended for You**, and **Recently Viewed**.
-- **Catalog, Filtering & Search**
-  - Toggle between responsive **Grid** and **List** layouts with tactile press animations.
-  - Sort by popularity, rating, or price; filter via bottom sheet by price range, minimum rating, brand, and in-stock status.
-  - Dedicated search screen with category chips, recent search history, and popular suggestions.
-- **Product Detail Experience**
-  - Rounded image gallery pager with `1 / N` counter badge and clickable thumbnail strip.
-  - Color/edition chips, size selectors, `48.dp`-accessible quantity stepper, assurance badges, alternating-row specifications table, verified customer reviews, and similar products carousel.
-  - Elevated bottom action bar with live order savings calculation, **Add to Cart**, and **Buy Now**.
-- **Shopping Cart & Wishlist**
-  - Animated free-delivery progress tracker (`FREE` delivery at ₹999 or above).
-  - Full cart quantity management, item removal, and itemized summary card displaying product discounts and total savings.
-  - Persistent wishlist with one-tap **Move to Cart**.
-- **Multi-Step Checkout & Orders**
-  - Connected 4-step progress stepper: **Address → Summary → Payment → Confirmation**.
-  - Demo payment interface (**Cash on Delivery**, **UPI Demo**, **Card Demo**) clearly labeled as simulated—no real charges or credentials are collected.
-  - Unique order ID generation, order history list, and step-by-step order tracking timeline.
-- **Account & Cloud Sync**
-  - Opens directly into the full shopping experience in **Guest Demo Mode**—no login required on startup.
-  - Cart items, wishlist favorites, saved addresses, and demo orders persist locally on-device via **Room Database**.
-  - Optional **Sign In / Login** screen accessible from the **Profile** tab demonstrates Google Sign-In (Jetpack **Credential Manager** + **Firebase Authentication**) with **Cloud Firestore** sync.
-  - Profile screen with avatar hero header, quick stats (`Orders`, `Wishlist`, `In Cart`), payment preferences, notifications toggle, Help & Support FAQs, and About screen.
-- **100% Local Visual Assets**
-  - All promotional banners and product category studio photos are stored directly in `app/src/main/res/drawable/` and loaded offline with **Coil 2**.
-  - `resolveProductDrawableRes(...)` maps `local://` asset keys (and gracefully falls back by `productId` prefix or category for any legacy order records) so the app makes **zero external image network requests**.
+[Overview](#overview) · [Features](#features) · [Technology](#technology-stack) · [Architecture](#project-architecture) · [Installation](#installation) · [Author](#author)
 
 ---
 
-## Tech Stack
+## Overview
+
+**ShopSphere** is a modern, native Android **demo storefront** developed by **Paras Dhiman (CyberVex)** as a practical Kotlin development learning project.
+
+Built using Kotlin, Jetpack Compose and Material Design 3, ShopSphere demonstrates how a contemporary e-commerce application can be structured using modern Android development practices.
+
+The application combines an editorial shopping experience, locally bundled product imagery, persistent guest shopping functionality, a demonstration checkout journey and optional Firebase-powered authentication and cloud synchronization.
+
+Its visual identity revolves around a **Deep Navy & Electric Blue** design language, supported by animated interfaces, carefully structured product experiences and responsive layouts.
+
+### Project Highlights
+
+| Component | Implementation |
+|:--|:--|
+| Application | Native Android |
+| Interface | Jetpack Compose + Material 3 |
+| Architecture | MVVM |
+| Product Catalog | 32 curated demo products |
+| Image Assets | 100% locally bundled |
+| Local Persistence | Room Database |
+| Preferences | DataStore |
+| Authentication | Firebase + Google Sign-In |
+| Cloud Database | Cloud Firestore |
+| Shopping Mode | Guest Demo Mode |
+| Checkout | Simulated payment experience |
+
+---
+
+## Features
+
+### 01. Animated Launch Experience
+
+- Deep Navy and Electric Blue visual identity.
+- Rotating orbital ring animations.
+- Animated brand mark reveal.
+- Progress shimmer track.
+- Application version badge.
+- Creator attribution.
+
+### 02. Home Discovery Hub
+
+- Editorial brand header.
+- Delivery location selection through a bottom sheet.
+- Floating search interface.
+- Animated shopping cart indicator.
+- Auto-advancing promotional banner carousel.
+- Animated carousel pagination.
+- Direct promotional category navigation.
+- Shopping assurance strip:
+  - Free Delivery
+  - Curated Quality
+  - Easy Returns
+- Eight photographic shopping departments.
+- Curated product collections:
+  - Trending Now
+  - Best Sellers
+  - Special Discounts
+  - Recommended for You
+  - Recently Viewed
+
+### 03. Product Catalog & Discovery
+
+- Responsive grid and list presentation.
+- Animated product interactions.
+- Popularity-based sorting.
+- Rating-based sorting.
+- Price-based sorting.
+- Advanced filtering bottom sheet.
+- Price range selection.
+- Minimum rating filters.
+- Brand filtering.
+- In-stock filtering.
+
+### 04. Search Experience
+
+- Dedicated search screen.
+- Category selection chips.
+- Recent search history.
+- Popular search suggestions.
+- Product discovery integration.
+
+### 05. Product Details
+
+- Rounded product image gallery.
+- Interactive image thumbnails.
+- Image position counter.
+- Color and edition selection.
+- Size selectors.
+- Accessible quantity controls.
+- Product assurance indicators.
+- Alternating-row specification tables.
+- Verified customer review presentation.
+- Similar product recommendations.
+- Live order savings calculation.
+- Elevated Add to Cart and Buy Now action bar.
+
+### 06. Shopping Cart & Wishlist
+
+- Animated free-delivery progress indicator.
+- Free delivery on qualifying orders of ₹999 or above.
+- Cart quantity management.
+- Individual item removal.
+- Product discount calculations.
+- Itemized shopping summary.
+- Total savings display.
+- Persistent wishlist.
+- One-tap Move to Cart functionality.
+
+### 07. Checkout & Order Management
+
+A connected four-stage checkout experience:
+
+**Address → Summary → Payment → Confirmation**
+
+Features include:
+
+- Saved delivery addresses.
+- Order summary.
+- Multiple simulated payment methods.
+- Cash on Delivery Demo.
+- UPI Demo.
+- Card Demo.
+- Unique order ID generation.
+- Order history.
+- Visual order tracking timeline.
+
+> **Payment Disclaimer:** All checkout payment methods are simulated. No real transactions are performed, and no financial credentials are collected.
+
+### 08. Profile & Account Management
+
+- Guest Demo Mode by default.
+- Optional Google Sign-In.
+- Jetpack Credential Manager integration.
+- Firebase Authentication.
+- Cloud Firestore synchronization.
+- Profile avatar header.
+- Order, wishlist and cart statistics.
+- Payment preferences.
+- Notification settings.
+- Help and Support FAQs.
+- About screen.
+
+### 09. Offline-First Visual Assets
+
+ShopSphere uses locally bundled image resources instead of externally hosted product imagery.
+
+- Product images bundled in Android resources.
+- Promotional banners stored locally.
+- Category photographs stored locally.
+- Coil 2 integration.
+- Local asset resolution through `resolveProductDrawableRes(...)`.
+- Graceful fallback for legacy product and order records.
+- Zero external product-image network requests.
+
+---
+
+## Visual Identity
+
+![ShopSphere Design System](https://img.shields.io/badge/DESIGN%20SYSTEM-Deep%20Navy%20%2B%20Electric%20Blue-0B1220?style=for-the-badge)
+
+| Design Element | Direction |
+|:--|:--|
+| Primary Identity | Deep Navy |
+| Accent Identity | Electric Blue |
+| UI Framework | Material Design 3 |
+| Navigation | Animated Navigation Compose |
+| Components | Reusable Compose Components |
+| Interaction | Animated and tactile feedback |
+| Layout | Responsive Grid and List |
+| Images | Local Drawable Resources |
+
+---
+
+## Technology Stack
 
 | Layer | Technology |
-| --- | --- |
-| Language | Kotlin |
-| UI Framework | Jetpack Compose + Material Design 3 |
-| Architecture | MVVM (`ViewModel` + `StateFlow` / `collectAsStateWithLifecycle`) |
-| Navigation | Navigation Compose (with animated screen transitions) |
-| Image Loading | Coil 2 (`io.coil-kt:coil-compose`) loading local `R.drawable.*` assets |
-| Authentication | Firebase Authentication + Google Sign-In (Jetpack Credential Manager) |
-| Cloud Persistence | Cloud Firestore with user-scoped security rules |
-| Local Storage | Room Database & DataStore Preferences |
-| Build System | Gradle (Kotlin DSL) with Version Catalog (`gradle/libs.versions.toml`) |
+|:--|:--|
+| Programming Language | Kotlin |
+| UI Framework | Jetpack Compose |
+| Design System | Material Design 3 |
+| Architecture | MVVM |
+| State Management | StateFlow |
+| Lifecycle | collectAsStateWithLifecycle |
+| Navigation | Navigation Compose |
+| Image Loading | Coil 2 |
+| Authentication | Firebase Authentication |
+| Google Login | Jetpack Credential Manager |
+| Cloud Persistence | Cloud Firestore |
+| Local Database | Room |
+| Preferences | DataStore |
+| Build System | Gradle Kotlin DSL |
+| Dependency Management | Gradle Version Catalog |
 
 ---
 
-## Project Structure
+## Project Architecture
+
+ShopSphere follows the Model-View-ViewModel (MVVM) architectural pattern.
+
+The application separates its presentation, business logic, data access and domain responsibilities into dedicated packages.
+
+### Architecture Overview
+
+```text
+ShopSphere
+    |
+    +-- Presentation Layer
+    |      |
+    |      +-- Jetpack Compose Screens
+    |      +-- Reusable UI Components
+    |      +-- Navigation
+    |      +-- ViewModels
+    |
+    +-- Domain Layer
+    |      |
+    |      +-- Pricing Calculator
+    |      +-- Business Logic
+    |
+    +-- Data Layer
+           |
+           +-- Repository
+           |
+           +-- Local Data
+           |      +-- Room Database
+           |      +-- DataStore
+           |
+           +-- Remote Data
+                  +-- Firebase Authentication
+                  +-- Cloud Firestore
+```
+
+### Project Structure
 
 ```text
 app/src/main/
+│
 ├── java/com/example/
-│   ├── ShopSphereApp.kt                 # Application class & lazy AppContainer DI
-│   ├── MainActivity.kt                  # Edge-to-edge host activity
+│   │
+│   ├── ShopSphereApp.kt
+│   ├── MainActivity.kt
+│   │
 │   ├── auth/
-│   │   └── GoogleAuthHelper.kt          # Credential Manager Google Sign-In helper
+│   │   └── GoogleAuthHelper.kt
+│   │
 │   ├── data/
-│   │   ├── local/                       # Room database, DAOs, and DataStore prefs
-│   │   ├── remote/                      # Firestore DTOs & error handling helpers
-│   │   ├── repository/                  # Auth, Cart, Wishlist, Catalog & Order repos
+│   │   ├── local/
+│   │   ├── remote/
+│   │   ├── repository/
 │   │   └── sample/
-│   │       └── SampleCatalogData.kt     # 32 curated products using local:// assets
+│   │       └── SampleCatalogData.kt
+│   │
 │   ├── domain/
-│   │   └── PricingCalculator.kt         # Totals, discounts, free delivery & formatting
-│   ├── model/                           # Domain models & enums
+│   │   └── PricingCalculator.kt
+│   │
+│   ├── model/
+│   │
 │   ├── ui/
 │   │   ├── components/
-│   │   │   ├── CommonComponents.kt      # Logo, RatingBadge, PriceRow, BottomBar, Sheets
-│   │   │   ├── ProductCard.kt           # ProductGridCard & ProductListCard
-│   │   │   └── ProductImage.kt          # Coil 2 local drawable resolver & renderer
-│   │   ├── navigation/                  # NavHost & route definitions
+│   │   │   ├── CommonComponents.kt
+│   │   │   ├── ProductCard.kt
+│   │   │   └── ProductImage.kt
+│   │   │
+│   │   ├── navigation/
+│   │   │
 │   │   ├── screens/
-│   │   │   ├── auth/                    # AuthGateScreen & auth views
-│   │   │   ├── cart/                    # Shopping Cart & CartSummaryCard
-│   │   │   ├── catalog/                 # Product Listing & Filter bottom sheet
-│   │   │   ├── checkout/                # 4-step Checkout flow & confirmation
-│   │   │   ├── detail/                  # Product Detail gallery, specs & reviews
-│   │   │   ├── home/                    # Home discovery feed
-│   │   │   ├── profile/                 # Profile, Addresses, Orders, Help & About
-│   │   │   ├── search/                  # Search, history & category chips
-│   │   │   └── wishlist/                # Saved favorites
-│   │   └── theme/                       # Material 3 Color, Theme, Shape & Typography
-│   └── viewmodel/                       # Feature ViewModels & UI state classes
-└── res/drawable/
-    ├── img_banner_tech_1795888052081.jpg
-    ├── img_banner_fashion_1795888051733.jpg
-    ├── img_banner_home_1795888053447.jpg
-    ├── img_cat_shoes.jpg
-    ├── img_cat_beauty.jpg
-    ├── img_cat_sports.jpg
-    ├── img_cat_accessories.jpg
-    └── img_cat_books.jpg
+│   │   │   ├── auth/
+│   │   │   ├── cart/
+│   │   │   ├── catalog/
+│   │   │   ├── checkout/
+│   │   │   ├── detail/
+│   │   │   ├── home/
+│   │   │   ├── profile/
+│   │   │   ├── search/
+│   │   │   └── wishlist/
+│   │   │
+│   │   └── theme/
+│   │
+│   └── viewmodel/
+│
+└── res/
+    └── drawable/
+        ├── img_banner_tech_1795888052081.jpg
+        ├── img_banner_fashion_1795888051733.jpg
+        ├── img_banner_home_1795888053447.jpg
+        ├── img_cat_shoes.jpg
+        ├── img_cat_beauty.jpg
+        ├── img_cat_sports.jpg
+        ├── img_cat_accessories.jpg
+        └── img_cat_books.jpg
 ```
 
 ---
 
 ## Local Asset Strategy
 
-Every product in `SampleCatalogData.kt` references a local drawable key (e.g. `local://img_cat_shoes`) instead of a remote web URL. Multi-image product detail galleries pair the product's primary studio photo with a complementary local lifestyle image. All artwork is compiled into the APK inside `app/src/main/res/drawable/`, ensuring instant loading, crisp offline rendering, and zero dependency on third-party image CDNs.
+ShopSphere follows a local-first image delivery approach.
+
+Every product in `SampleCatalogData.kt` references a local drawable key instead of a remote web URL.
+
+Example:
+
+```kotlin
+local://img_cat_shoes
+```
+
+Product detail galleries combine primary product photography with complementary local lifestyle imagery.
+
+All visual assets are compiled into the Android application package under:
+
+```text
+app/src/main/res/drawable/
+```
+
+The `resolveProductDrawableRes(...)` resolver handles local asset mapping and provides fallback support for older product and order records.
+
+### Benefits
+
+- No dependency on third-party image CDNs.
+- Offline image availability.
+- Faster local resource access.
+- Consistent visual presentation.
+- Predictable asset management.
 
 ---
 
 ## Firebase & Data Security
 
-- User-owned collections live under `users/{uid}/` (`cartItems`, `wishlist`, `addresses`, `orders`).
-- Access is authenticated through **Google Sign-In** (anonymous auth is intentionally disabled) and enforced by `firestore.rules`.
-- Database schema documentation is stored in `firebase-blueprint.json`, with local emulator rules tests in `firestore.test.js`.
+ShopSphere supports optional authenticated cloud synchronization.
 
-To run the Firestore security rules tests locally (when the Firebase CLI emulator is available):
+### Cloud Data Organization
+
+```text
+users/
+    └── {uid}/
+        ├── cartItems/
+        ├── wishlist/
+        ├── addresses/
+        └── orders/
+```
+
+### Security Implementation
+
+- User-scoped Firestore collections.
+- Firebase Authentication.
+- Google Sign-In integration.
+- Anonymous authentication intentionally disabled.
+- Firestore security rules.
+- Database schema documentation.
+- Local emulator-based security rules testing.
+
+### Security Files
+
+| File | Purpose |
+|:--|:--|
+| `firestore.rules` | Firestore access control |
+| `firestore.test.js` | Security rules tests |
+| `firebase-blueprint.json` | Database schema documentation |
+
+### Run Firestore Security Tests
+
+When the Firebase Emulator is available:
 
 ```bash
 FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
@@ -129,24 +389,110 @@ FIRESTORE_EMULATOR_HOST="127.0.0.1:8085" node --test firestore.test.js
 
 ---
 
-## Build & Run
+## Installation
 
-1. Open the project in Android Studio (or run directly in Google AI Studio Build).
-2. Ensure `app/google-services.json` is configured for your Firebase project with Google Sign-In enabled and your debug SHA-1 registered.
-3. Build and install the debug APK:
+### Requirements
+
+- Android Studio or compatible Android build environment.
+- Android SDK.
+- JDK compatible with the project's Gradle configuration.
+- Firebase project (only if cloud authentication and synchronization are required).
+
+### Step 1 — Clone Repository
+
+```bash
+git clone https://github.com/Paras367/ShopSphere.git
+```
+
+### Step 2 — Open Project
+
+Open the cloned project directory in Android Studio.
+
+### Step 3 — Configure Firebase (Optional)
+
+Configure your Firebase project and place the configuration file at:
+
+```text
+app/google-services.json
+```
+
+Ensure Google Sign-In is enabled and the debug SHA-1 fingerprint is registered in your Firebase project.
+
+### Step 4 — Build Application
+
+On Windows:
+
+```powershell
+.\gradlew.bat assembleDebug
+```
+
+On Linux/macOS:
 
 ```bash
 ./gradlew assembleDebug
 ```
 
-> **Note:** Checkout payment methods (Cash on Delivery, UPI Demo, and Card Demo) are simulated for demonstration purposes only. No real payments are processed and no financial credentials are collected.
+### Step 5 — Install
+
+Install the generated debug APK on a compatible Android device or emulator.
 
 ---
 
-## About & Author
+## Important Project Notes
 
-- **Version:** `1.1.2`
-- **Made by:** **Paras Dhiman**
-- **GitHub Profile:** https://github.com/Paras367
-- **Repository:** https://github.com/Paras367/ShopSphere
-- **Purpose:** This is a **Demo StoreFront** built by Paras Dhiman purely for **Kotlin development learning**.
+| Item | Details |
+|:--|:--|
+| Project Type | Educational Demo Storefront |
+| Default Experience | Guest Demo Mode |
+| Authentication | Optional |
+| Cloud Synchronization | Firebase |
+| Local Persistence | Room Database |
+| Product Imagery | Locally Bundled |
+| Payment Processing | Not Implemented |
+| Real Orders | Not Processed |
+
+ShopSphere is intended for learning, experimentation and demonstrating Android application development techniques. It is not presented as a production-ready commercial shopping platform.
+
+---
+
+## About the Project
+
+ShopSphere was developed to explore modern Android application engineering through a comprehensive shopping application.
+
+The project brings together:
+
+- Native Android development.
+- Kotlin programming.
+- Jetpack Compose UI engineering.
+- MVVM application architecture.
+- Database persistence.
+- Authentication systems.
+- Cloud integration.
+- Product discovery interfaces.
+- Shopping and checkout workflows.
+
+The primary objective is to demonstrate how multiple Android development concepts can be combined into a cohesive application.
+
+---
+
+## Author
+
+### Paras Dhiman
+
+**CyberVex · Student Developer · Software Developer**
+
+[![GitHub](https://img.shields.io/badge/GitHub-Paras367-181717?style=for-the-badge&logo=github)](https://github.com/Paras367)
+
+[![ShopSphere Repository](https://img.shields.io/badge/PROJECT-ShopSphere-2563EB?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Paras367/ShopSphere)
+
+**Built with Kotlin. Designed with Compose. Developed by CyberVex.**
+
+---
+
+<p align="center">
+<strong>ShopSphere v1.1.2</strong>
+<br/>
+Educational Android Development Project
+<br/><br/>
+© 2027 Paras Dhiman. All rights reserved.
+</p>
